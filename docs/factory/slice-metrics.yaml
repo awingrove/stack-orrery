@@ -1505,9 +1505,9 @@ entries:
     tokens_cache_read: 3882560
     cost_usd: 0
     human_interventions: 0
-    agent_review_rounds: 0
+    agent_review_rounds: 1
     guardrail_failures: 1
-    fix_commits: 0
+    fix_commits: 1
     defects_escaped: 0
     notes: >-
       Docs-only change across two repos, dispatched on the standing ratified
