@@ -18,59 +18,35 @@
 #   entries, then the gate is hard.
 
 open:
-  - id: TD-6
-    title: >-
-      Gate-split module header claims unit-test pins that no test resolves
-    where: >-
-      `js/panel/hop-targets.js:5-6` claims pins in `test/panel/render.test.js`
-      and `test/panel/model-stage6.test.js` — grep for `activeHopTarget` or a
-      `hop-targets` import across `test/` and `e2e/` returns zero matches
-    what: >-
-      During the guard-file-size split that carved hop-targets.js out of
-      render-stage.js, the new module's documentation header inherited the
-      repo's CHECKS:/PINS: vocabulary and asserted a pin that was never
-      written. Found by the 2026-10-31 full review (finding 4-01; confirmed
-      independently by 6-07 and the gate forensics adjudication 10-06). The
-      mapping it describes is exercised only by
-      stage-6 e2e CSS selectors, so the stage 1–5 matrices ride on an
-      unfounded contract.
-    interest: >-
-      The claim vocabulary is the repo's verification currency: a maintainer
-      or agent scanning for the test contract is pointed at a pin that does
-      not exist, and unpinned pure logic (197 lines) can mis-route silently
-      — the defect class the header-pin rule this change adds to AGENTS.md
-      is meant to prevent at birth.
-    paydown: >-
-      Stage R3c of docs/reviews/2026-10-31-full-review/recommendations.md —
-      write test/panel/hop-targets.test.js covering every stage matrix
-      (stage-5 asyncJob counter-example, stage-6 hop-minus-2 prelude, CDN
-      HIT 6-hop vs MISS 9-hop), correct the header to the real pins, and
-      optionally apply the gemini-adjudicated tuple-table refactor (~45%
-      shorter, preserving stage-6 hop - 2 verbatim).
   - id: TD-7
     title: >-
-      The file-size guard's scan set excludes the repo's own tooling scripts
+      No guard signal for the file-size gate's write-arounds: prod lines over
+      prettier's 100-char printWidth and comment-thin capped files
     where: >-
-      `scripts/guard-file-size.mjs:29-30` scans only js/css/test/e2e/html;
-      `scripts/extract-session-metrics.mjs` has grown to 327 lines (109% of
-      the would-be 300) with no gate noticing
+      `scripts/guard-file-size.mjs` (LIMITS.scripts = 400; scripts/ joined
+      the scan set in R6a-guard-hygiene-suite, so
+      `scripts/extract-session-metrics.mjs` at 327 lines now passes visibly
+      rather than invisibly) — no guard reads line width or comment density
     what: >-
-      The file-count rule does not apply to the directory that implements
-      and runs the rules themselves, and no signal exists for the two
-      write-around shapes the guard cannot see: prod lines over prettier's
-      100-char printWidth (unwrapped literals) and comment-thin capped
-      files (chunk-10 forensics: inspect-source 6.3%/inspector-state 6.8%
+      PARTIALLY PAID (R6a-guard-hygiene-suite, PR #43): scripts/ joined the
+      file-size scan set at a 400-line cap, closing the original "tooling
+      unwatched" gap — but the R6a brief chose that cap with
+      extract-session-metrics.mjs (327 lines) passing instead of the
+      recommendations' split-at-300, and the two write-around shapes the
+      guard still cannot see remain: prod lines over prettier's 100-char
+      printWidth (unwrapped literals) and comment-thin capped files
+      (chunk-10 forensics: inspect-source 6.3%/inspector-state 6.8%
       comment/blank vs 26.8% repo median).
     interest: >-
-      The guard is the repo's immune system; an unwatched exemption in it
-      normalizes oversized tooling and hides exactly the code-density
-      optimization the gate exists to prevent.
+      The guard is the repo's immune system; a gap in its coverage
+      normalizes exactly the code-density optimization the gate exists to
+      prevent.
     paydown: >-
-      Stage R6a of docs/reviews/2026-10-31-full-review/recommendations.md —
-      split extract-session-metrics.mjs by responsibility, add scripts/ to
-      SOURCE_DIRS at the 300 threshold, and add a soft (warn-only) CI signal
-      for prod files with unusually many >100-char lines. No AST or
-      complexity gate (chunk-10 verdict: keep the guard blunt).
+      Residual Stage R6a scope — add a soft (warn-only) CI signal for prod
+      files with unusually many >100-char lines. The extract-session-
+      metrics.mjs split is no longer required at the 400 cap (revisit only
+      if a scripts/ file approaches it). No AST or complexity gate
+      (chunk-10 verdict: keep the guard blunt).
   - id: TD-8
     title: >-
       Panel narrative surfaces re-author sim truth without a mechanical tie
@@ -190,7 +166,38 @@ open:
       brief-template note that guard-claims' claim vocabulary is enforced
       on source comments, not briefs.
 
-closed: []
+closed:
+  - id: TD-6
+    title: >-
+      Gate-split module header claims unit-test pins that no test resolves
+    where: >-
+      `js/panel/hop-targets.js:5-6` claimed pins in `test/panel/render.test.js`
+      and `test/panel/model-stage6.test.js` — grep for `activeHopTarget` or a
+      `hop-targets` import across `test/` and `e2e/` returned zero matches
+      (historical; the header was corrected in R3c)
+    what: >-
+      During the guard-file-size split that carved hop-targets.js out of
+      render-stage.js, the new module's documentation header inherited the
+      repo's CHECKS:/PINS: vocabulary and asserted a pin that was never
+      written. Found by the 2026-10-31 full review (finding 4-01; confirmed
+      independently by 6-07 and the gate forensics adjudication 10-06). The
+      mapping it describes was exercised only by stage-6 e2e CSS selectors,
+      so the stage 1–5 matrices rode on an unfounded contract.
+    interest: >-
+      The claim vocabulary is the repo's verification currency: a maintainer
+      or agent scanning for the test contract is pointed at a pin that does
+      not exist, and unpinned pure logic (197 lines) can mis-route silently
+      — the defect class the header-pin rule added to AGENTS.md is meant to
+      prevent at birth.
+    closed: 2026-11-03
+    note: >-
+      Paid down by Stage R3c (hop-targets truth; executor 2f9abcb + lead
+      probe pin 7112780, PR #42; metrics entry R3C-HOP-TARGETS-TRUTH): the
+      false header claim replaced with the real pin refs, and
+      test/panel/hop-targets.test.js (7 pins — stage 1..4 target/dbOp
+      switches, stage-5 async/sync counter-examples, stage-6 prelude +
+      hop-2, CDN HIT/MISS) is the unit file the mapping always claimed. The
+      gemini-adjudicated tuple-table refactor rode the same slice (197→120).
 
 defects:
   - id: DL-1
@@ -357,3 +364,34 @@ defects:
       awingrove/factory-kit#9 (ee6225f) — PLAN-FORMAT.md "Boundary contracts and
       counter-examples" adds the satisfiability clause (Step-1 authoring/review
       discipline, no mechanical prose checker), pairing with this row.
+  - id: DL-7
+    title: >-
+      A slice-metrics entry could land on a brief whose Step 3 boxes were still
+      unticked; the R3 batch's entries rode unticked briefs for a month
+    found: 2026-12-03
+    injection_stage: >-
+      Lead Step-3 execution — the R3 batch's ledger commit (bc2fb5b, 2026-11-03)
+      appended R3A/R3B/R3C entries with probe evidence but never ticked the three
+      briefs' Step 3 checkboxes
+    detection_stage: >-
+      Lead sit-rep sweep (2026-12-03) comparing ledger entries against brief
+      checkboxes by hand; guard-metrics could not see the state — its coverage
+      rule checks only the brief-to-entry direction and exempts any brief carrying
+      an unticked box as "in-progress", so a recorded-but-unticked brief was
+      structurally invisible to the gate
+    what: >-
+      For a month docs/plans/2026-11-02-r3{a,b,c}-*.md showed Step 3 unticked
+      while slice-metrics carried complete R3A/R3B/R3C entries (probes +
+      telemetry, PR #42). A tick is the repo's currency for "the step's commit
+      exists"; the divergence made three finished slices read as in-progress.
+    systemic_gap: >-
+      Missing mechanical tie in the entry-to-tick direction — guard-plan-ticks
+      enforces ticked-to-work-on-disk and guard-metrics enforces brief-to-entry,
+      but nothing required a recorded entry's brief to be fully ticked in the
+      same change. The Step-3 pairing lived in AGENTS.md §2 prose only, with no
+      guard behind it (the DL-6 class: written discipline without a satisfiability
+      check).
+    closed_in: >-
+      Same-repo, same change: scripts/guard-metrics.mjs gains the entry-to-tick
+      rule (an entry whose brief still shows an unticked step is red), and
+      AGENTS.md §2 Step 3 names the same-change pairing the guard enforces.

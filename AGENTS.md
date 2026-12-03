@@ -89,7 +89,10 @@ Fragments fine. Technical terms stay exact; code blocks unchanged.
        `npm run metrics:extract -- <subagentSessionID>`, append the entry
        (including true in-session `guardrail_failures`) to
        `docs/factory/slice-metrics.yaml`, tick `- [x] Step 3` in the brief,
-       and commit with `npm run verify` green. The lead review also checks
+       and commit with `npm run verify` green. The ledger entry and the
+       brief's tick land in the same change — `guard-metrics` goes red on a
+       recorded entry whose brief still shows unticked steps (DL-7). The
+       lead review also checks
        brief-contract tests exist (brief §Tests, including the negative-case
        pins) and that storymap/slices test refs pin the story's own behavior —
        a story marked done whose refs name stale or unrelated tests is a
