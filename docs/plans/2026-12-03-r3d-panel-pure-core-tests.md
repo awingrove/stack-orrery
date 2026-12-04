@@ -113,6 +113,6 @@ refusal through the shared seam` — integration through the two
       slice — no visual pattern, no DESIGN.md amendment; the §1 export
       seam and the journey-log document-stub shape gated with the
       contracts), commit.
-- [ ] Step 2 (Executor sub-agent): cold implementation; `npm run verify`
+- [x] Step 2 (Executor sub-agent): cold implementation; `npm run verify`
       green; tick and commit.
 - [ ] Step 3 (Lead session): probe + telemetry `R3D-PANEL-PURE-CORE-TESTS` + tick, commit.
