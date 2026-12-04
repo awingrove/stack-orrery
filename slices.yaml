@@ -145,7 +145,10 @@ slices:
       unit_tests:
         - test/panel/**
       e2e_specs:
-        - e2e/panel.spec.js
+        - e2e/panel-overload.spec.js
+        - e2e/panel-stage-ladder.spec.js
+        - e2e/panel-hygiene.spec.js
+        - e2e/panel-helpers.js
         - e2e/webserver-fs.spec.js
         - e2e/fs-editor.spec.js
         - e2e/panel-stage6.spec.js
@@ -198,13 +201,13 @@ slices:
       - e2e: compare::should show em-dash rows where one run is shorter (9 vs 6)
       - e2e: compare::should never compare crowd-tick runs into the tray
       - e2e: compare::should clear the compare tray on a stage switch
-      - e2e: panel::should show queue depth climbing as simulated users increase
-      - e2e: panel::should step a single tick and display the slim HTTP exchange over mini-IP 10.1
-      - e2e: panel::should trace a custom URL hop-by-hop into the browser viewport and inspect component code
-      - e2e: panel::should switch to Stage 2, alternate requests across 10.11 and 10.12 via the load balancer, and inspect its code
-      - e2e: panel::should switch to Stage 3, warm Cache 10.20 on a miss from 10.11, serve a hit from 10.12, and inspect cache code
-      - e2e: panel::should switch to Stage 4, write to Primary 10.30 on POST, observe replica lag on GET, and inspect database code
-      - e2e: panel::should switch to Stage 5, process an async POST /jobs job through worker 10.41, and inspect queue state
+      - e2e: panel-overload::should show queue depth climbing as simulated users increase
+      - e2e: panel-overload::should step a single tick and display the slim HTTP exchange over mini-IP 10.1
+      - e2e: panel-stage-ladder::should trace a custom URL hop-by-hop into the browser viewport and inspect component code
+      - e2e: panel-stage-ladder::should switch to Stage 2, alternate requests across 10.11 and 10.12 via the load balancer, and inspect its code
+      - e2e: panel-stage-ladder::should switch to Stage 3, warm Cache 10.20 on a miss from 10.11, serve a hit from 10.12, and inspect cache code
+      - e2e: panel-stage-ladder::should switch to Stage 4, write to Primary 10.30 on POST, observe replica lag on GET, and inspect database code
+      - e2e: panel-stage-ladder::should switch to Stage 5, process an async POST /jobs job through worker 10.41, and inspect queue state
       - unit: test/panel/teaching.test.js::describes all shipped stages with a headline, three lists, a tradeoff, and a primerLink
       - unit: test/panel/teaching.test.js::stage 1 content never mentions cache TTL names
       - unit: test/panel/teaching.test.js::unknown stages degrade to a pending-entries placeholder, not a crash
@@ -244,13 +247,13 @@ slices:
       - e2e: teaching::should link to the system-design-primer section for the active stage
       - e2e: orrery-plane::should pan and zoom the concentric orrery plane and reset with Fit to view
       - e2e: orrery-plane::should expand Ring 3 browsers by clicking their compact nodes and return to 10.2
-      - e2e: panel::should show the stage-1 webserver headline naming 10.1 only
-      - e2e: panel::should render a full-trace journey log with hop 1/4 to 4/4 in ascending order
-      - e2e: panel::should open the legend drawer and read the tick = 100 ms mapping and lane labels
-      - e2e: panel::should give every trace, camera, and load control a non-empty title
-      - e2e: panel::should deep-link ?stage=5&users=30 to stage 5 with 30 browsers
-      - e2e: panel::should fall back to stage 1 on unknown ?stage=9 without errors
-      - e2e: panel::should show the SERVED card tallying per tick without NaN at tick 0
+      - e2e: panel-stage-ladder::should show the stage-1 webserver headline naming 10.1 only
+      - e2e: panel-stage-ladder::should render a full-trace journey log with hop 1/4 to 4/4 in ascending order
+      - e2e: panel-hygiene::should open the legend drawer and read the tick = 100 ms mapping and lane labels
+      - e2e: panel-hygiene::should give every trace, camera, and load control a non-empty title
+      - e2e: panel-hygiene::should deep-link ?stage=5&users=30 to stage 5 with 30 browsers
+      - e2e: panel-hygiene::should fall back to stage 1 on unknown ?stage=9 without errors
+      - e2e: panel-overload::should show the SERVED card tallying per tick without NaN at tick 0
       - e2e: panel-stage6::should switch to Stage 6, resolve example.com through DNS 10.60, and inspect DNS code + TTL ledger
       - e2e: panel-stage6::should trace example.com/about with DNS ask + answer hops
       - e2e: panel-stage6::should keep GET /about on Stage 6 at the Stage 5 hop story

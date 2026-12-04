@@ -43,7 +43,7 @@ them before their step: <https://github.com/awingrove/factory-kit/blob/main/>
 - [x] **Step 5: Tracer bullet — first slice** — `index.html`, `panel.html`,
       `css/shell/**`, `css/panel/**`, `js/sim/**` (rng, webserver, users,
       engine — discrete tick loop), `js/panel/**` (model + render),
-      `test/sim/**`, `test/panel/**`, `e2e/shell.spec.js`, `e2e/panel.spec.js`.
+      `test/sim/**`, `test/panel/**`, `e2e/shell.spec.js`, `was e2e/panel.spec.js`.
       Verify: `npm run unit && npm run test:e2e` green.
 - [x] **Step 6: Flip the map** — storymap story statuses to `done`, plan
       ticks recorded, `slices.yaml`/`storymap.yaml` consistent with what shipped.

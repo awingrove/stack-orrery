@@ -115,12 +115,15 @@ open:
       Six files pinned at their size gates awaiting planned single-responsibility
       splits; two capped files fold content into prettier-unbreakable shapes
     where: >-
-      `e2e/panel.spec.js` (450/450, seven mixed responsibilities, split
-      pressure across 5 commits), `js/panel/viewport.js` (300/300),
+      `js/panel/viewport.js` (300/300),
       `css/panel/canvas.css` (299/300), `panel.html` (548/550),
       `js/sim/engine.js` (298), `js/sim/trace.js` (294); shape write-around:
       `js/panel/inspector-state.js:79-141` (six-branch chained ternary,
-      comment/blank ratio 6.8% vs 26.8% median)
+      comment/blank ratio 6.8% vs 26.8% median); the former
+      e2e/panel.spec.js clause (450/450, seven mixed responsibilities,
+      split pressure across 5 commits) was paid down 2026-12-04 by the R5a
+      split into panel-overload / panel-stage-ladder / panel-hygiene
+      specs plus panel-helpers.js
     what: >-
       The gate is working (chunk-10 verdict: 11/15 genuine seams, zero
       dodges) but the cap-side pressure is accumulating as deferred tax;

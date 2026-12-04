@@ -77,7 +77,7 @@ activities:
             status: done
             priority: high
             tests:
-              - e2e: panel::should show queue depth climbing as simulated users increase
+              - e2e: panel-overload::should show queue depth climbing as simulated users increase
           - title: Read queue depth and latency as UI state while it runs
             status: done
             priority: medium
@@ -88,14 +88,14 @@ activities:
             priority: medium
             tests:
               - unit: test/panel/model.test.js::formats the latest HTTP exchange across mini-IPs for the inspector
-              - e2e: panel::should step a single tick and display the slim HTTP exchange over mini-IP 10.1
+              - e2e: panel-overload::should step a single tick and display the slim HTTP exchange over mini-IP 10.1
           - title: Trace a custom URL hop-by-hop into the browser viewport and inspect component code
             status: done
             priority: high
             tests:
               - unit: test/panel/model.test.js::describes hop-by-hop trace labels and component inspector state
               - unit: test/panel/model.test.js::maps a live snapshot to the webserver inspector state as JSON
-              - e2e: panel::should trace a custom URL hop-by-hop into the browser viewport and inspect component code
+              - e2e: panel-stage-ladder::should trace a custom URL hop-by-hop into the browser viewport and inspect component code
           - title: Read the teachable numbers from one home on the panel side — the webserver state key names the sim's own option (serviceRate, the 3-03 drift retired) and the ttl / lag fallbacks reread js/sim/defaults.js while every label stays byte-identical
             status: done
             priority: medium
@@ -107,7 +107,7 @@ activities:
             status: done
             priority: medium
             tests:
-              - e2e: panel::should trace a custom URL hop-by-hop into the browser viewport and inspect component code
+              - e2e: panel-stage-ladder::should trace a custom URL hop-by-hop into the browser viewport and inspect component code
           - title: Pan and zoom the concentric orrery plane and reset the camera with Fit to view
             status: done
             priority: high
@@ -131,14 +131,14 @@ activities:
             tests:
               - unit: test/panel/model.test.js::stage 1 webserver headline derives mini-IP 10.1 from the live snapshot, not from the static 10.11 / 10.12 entry
               - unit: test/panel/model.test.js::stages 2-5 webserver headline derives the snapshot backends as mini-IP 10.11 / 10.12
-              - e2e: panel::should show the stage-1 webserver headline naming 10.1 only
+              - e2e: panel-stage-ladder::should show the stage-1 webserver headline naming 10.1 only
           - title: Read the hop narrative in run order — hops ascending inside a run, a newer run floating above an older one
             status: done
             priority: medium
             tests:
               - unit: test/panel/render.test.js::within one run, hop entries order ascending regardless of emission order
               - unit: test/panel/render.test.js::a newer run floats above an older one; entries stay whole per run
-              - e2e: panel::should render a full-trace journey log with hop 1/4 to 4/4 in ascending order
+              - e2e: panel-stage-ladder::should render a full-trace journey log with hop 1/4 to 4/4 in ascending order
           - title: 'the hop mapping is pinned — stage 1..4 chains switch on targetServer and dbOp, stage-5 async vs sync counter-examples, and stage-6 reuses stage-5 at hop - 2 with the DNS prelude'
             status: done
             priority: medium
@@ -177,15 +177,15 @@ activities:
             status: done
             priority: medium
             tests:
-              - e2e: panel::should open the legend drawer and read the tick = 100 ms mapping and lane labels
-              - e2e: panel::should give every trace, camera, and load control a non-empty title
+              - e2e: panel-hygiene::should open the legend drawer and read the tick = 100 ms mapping and lane labels
+              - e2e: panel-hygiene::should give every trace, camera, and load control a non-empty title
           - title: Read served throughput per tick on the SERVED card — 0.00/t at tick 0, never NaN
             status: done
             priority: medium
             tests:
               - unit: test/panel/model.test.js::snapshot exposes throughput per tick alongside served total
               - unit: test/panel/model.test.js::tick 0 renders 0.00/t without NaN
-              - e2e: panel::should show the SERVED card tallying per tick without NaN at tick 0
+              - e2e: panel-overload::should show the SERVED card tallying per tick without NaN at tick 0
           - title: Auto-refit the camera when the world grows past the viewport after a stage or user-count change, cancelled by any manual camera action
             status: done
             priority: medium
@@ -195,8 +195,8 @@ activities:
             status: done
             priority: high
             tests:
-              - e2e: panel::should deep-link ?stage=5&users=30 to stage 5 with 30 browsers
-              - e2e: panel::should fall back to stage 1 on unknown ?stage=9 without errors
+              - e2e: panel-hygiene::should deep-link ?stage=5&users=30 to stage 5 with 30 browsers
+              - e2e: panel-hygiene::should fall back to stage 1 on unknown ?stage=9 without errors
           - title: Open a per-stage teaching drawer naming the ladder concept and framing tradeoffs
             status: done
             priority: medium
@@ -318,7 +318,7 @@ activities:
             priority: high
             tests:
               - unit: test/panel/model.test.js::describes Stage 2 5-hop load-balancer trace labels and loadbalancer inspector state
-              - e2e: panel::should switch to Stage 2, alternate requests across 10.11 and 10.12 via the load balancer, and inspect its code
+              - e2e: panel-stage-ladder::should switch to Stage 2, alternate requests across 10.11 and 10.12 via the load balancer, and inspect its code
           - title: Flip the Faults tab to take backend 10.12 down and up — the LB cursor skips it while the crowd stays served, the trace narrates the skip without aborting the served story, and the failover mission verifies only after skip and rejoin
             status: done
             priority: high
@@ -361,7 +361,7 @@ activities:
             priority: high
             tests:
               - unit: test/panel/model-stage34.test.js::describes Stage 3 6-hop cache-aside trace labels and cache inspector state
-              - e2e: panel::should switch to Stage 3, warm Cache 10.20 on a miss from 10.11, serve a hit from 10.12, and inspect cache code
+              - e2e: panel-stage-ladder::should switch to Stage 3, warm Cache 10.20 on a miss from 10.11, serve a hit from 10.12, and inspect cache code
           - title: Flip the Faults tab to bypass Cache 10.20 and back — the console row and card chip read BYPASS, the trace keeps the full served story with the bypass named at the cache hop, and the bypass-cold mission verifies only after the bypass AND a fresh post-rejoin HIT
             status: done
             priority: high
@@ -411,7 +411,7 @@ activities:
             priority: high
             tests:
               - unit: test/panel/model-stage34.test.js::describes Stage 4 7-hop database trace labels and database inspector state
-              - e2e: panel::should switch to Stage 4, write to Primary 10.30 on POST, observe replica lag on GET, and inspect database code
+              - e2e: panel-stage-ladder::should switch to Stage 4, write to Primary 10.30 on POST, observe replica lag on GET, and inspect database code
           - title: Flip the Faults tab to down Primary 10.30 and back — the console row and card chip read DOWN, the failed write rides a real 503 with the WRITE FAILED frame and no fake WRITE, reads keep serving from the replica, and the write-fail mission verifies only after the failed write AND the restored WRITE
             status: done
             priority: high
@@ -456,7 +456,7 @@ activities:
             priority: high
             tests:
               - unit: test/panel/model-stage5.test.js::describes Stage 5 8-hop async queue trace labels and workerqueue inspector state
-              - e2e: panel::should switch to Stage 5, process an async POST /jobs job through worker 10.41, and inspect queue state
+              - e2e: panel-stage-ladder::should switch to Stage 5, process an async POST /jobs job through worker 10.41, and inspect queue state
           - title: Flip the Faults tab to crash the worker and back — the console row and card chip read DOWN, the crashed tail narrates the waiting queue with no fake commit, the 202 story keeps answering, async jobs wait visibly, and the re-delivery mission verifies only after a redelivery AND the re-delivered commit
             status: done
             priority: high

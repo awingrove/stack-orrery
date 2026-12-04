@@ -81,7 +81,7 @@ fall back to stage 1 on unknown ?stage=9 without errors`.
 - [x] Step 1 (Lead session): human design sign-off 2026-12-04 (test-only
       refactor — no visual pattern, no DESIGN.md amendment; the §1 map and
       the §2 single-consumer negative gated with the contracts), commit.
-- [ ] Step 2 (Executor sub-agent): cold implementation; `npm run verify`
+- [x] Step 2 (Executor sub-agent): cold implementation; `npm run verify`
       green; tick and commit.
 - [ ] Step 3 (Lead session): probe + telemetry `R5A-PANEL-SPEC-SPLIT` +
       tick, commit.
