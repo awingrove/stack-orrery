@@ -1,12 +1,11 @@
 # R3d — panel pure-core tests: fault-console, journey-log, model-dbop
 
 Paydown for full-review finding 6-07 (#2–4) (recommendations.md Stage R3d;
-the gemini deep-dive's priority targets 2–4). Three unit files for the three
-panel modules whose real logic has zero unit assertions: the fault console's
-reader/writer dispatch (the B-6 teaching surface), the journey-log store
-(dedupe/cap/relabel/compare-copies), and the dbOp sentence (B-6d's WRITE_DOWN
-refusal branch). Tests-only slice plus one additive export seam. R4 smalls
-ride later slices per the recommendations; out of scope here.
+the gemini deep-dive's priority targets 2–4). Three unit files for the
+three panel modules whose real logic has zero unit assertions: the fault
+console's reader/writer dispatch, the journey-log store, and the dbOp
+sentence (B-6d's WRITE_DOWN branch). Tests-only slice plus one additive
+export seam; R4 smalls ride later slices — out of scope.
 
 ## Repo rules (bound, hard)
 
@@ -19,10 +18,9 @@ ride later slices per the recommendations; out of scope here.
 ### 1. fault-console.js — additive pure-core exports (the slice's only prod change)
 
 - NEW named exports: `FAULTS`, `flipFault`, `faultStateIn`, `warnKind`.
-  Nothing else moves: no extraction, no reorder, the DOM half
-  (`updateFaultConsole`/`initFaultConsole`) untouched.
-- NAMED NEGATIVE: an export-only diff that changes any behavior is a defect
-  — the round-trip pins must pass against byte-identical dispatch logic.
+  Nothing else moves: no extraction, no reorder, the DOM half untouched.
+- NAMED NEGATIVE: an export-only diff that changes any behavior is a
+  defect — the round-trip pins pass against byte-identical dispatch logic.
 
 ### 2. NEW test/panel/fault-console.test.js
 
@@ -32,7 +30,9 @@ round-trips through the engine setters, and the down-convention default`
 - It titles (the pins):
   - `every stage's fault registry entry names the id, switch, chip, card,
 and address the rail renders` — FAULTS stages 1..6 exact
-    id/switchId/chipId/cardId/serverAddress.
+    id/switchId/chipId/cardId/serverAddress. Adjudicated 2026-12-04:
+    stage 6's dns-dropped entry carries NO serverAddress (B-6f record
+    drop) — pin its absence with `not.toHaveProperty('serverAddress')`.
   - `flipFault round-trips all five kinds through the engine's fail-loud
 setters and faultStateIn reads the component record back` — real
     `createEngine({stage})` snapshots per kind (down/bypass/primary/worker/
@@ -54,9 +54,8 @@ serverAddress` — NAMED NEGATIVE: a `kind: 'mystery'` fault on `10.1`
 - NEW test/panel/journey-log.test.js installs a minimal
   `globalThis.document` stub (`getElementById` + `createElement`) before
   import. Assertions pin the STORE through `getRunEntries`; the rendered
-  `<li>` list stays e2e-owned (e2e/panel.spec.js journey-ordering test).
-  NAMED NEGATIVE: no assertion may treat stub-rendered text as the truth
-  surface.
+  `<li>` list is e2e-owned (e2e/panel.spec.js). NAMED NEGATIVE: no
+  assertion may treat stub-rendered text as the truth surface.
 - Describe title verbatim: `the journey log store keeps runs honest —
 consecutive-emission dedupe, the 20-entry cap, run-denominator
 relabeling, and compare-tray copies that later trims cannot rewrite`
@@ -65,9 +64,12 @@ relabeling, and compare-tray copies that later trims cannot rewrite`
 newest entries` — NAMED NEGATIVE: the same entry re-emitted after a
     different one IS logged (the dedupe is consecutive-only).
   - `relabelRun rewrites one run's hop denominators to the final count and
-leaves every other run byte-identical` — `hop 1/9` → `hop 1/2` on the
-    relabeled run; NAMED NEGATIVE: crowd-tick entries (hop 0) keep their
-    labels through the relabel.
+mints nothing from crowd ticks` — `hop 1/9` → `hop 1/2` on the relabeled
+    run only. NAMED NEGATIVE (amended 2026-12-04 after the executor's
+    DL-6 stop; DL-8 — the original tick-label pin is unobservable through
+    any surface this brief permits): the relabel is `hop > 0`-conditioned
+    (journey-log.js:35) — a tick-only run surfaces no store entries
+    before or after relabel; mixed runs change only hop entries' labels.
   - `getRunEntries hands out fresh copies that later trims and relabels
 cannot rewrite` — capture at completion, then overflow the cap and
     relabel another run: the captured array stays byte-identical and
