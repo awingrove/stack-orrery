@@ -1532,3 +1532,53 @@ entries:
       blockers, 3 should-fix + 2 nits — kit wording findings fixed in
       factory-kit#10 (5bcfc07), ledger counters amended here, PR-body audit
       fixes patched into the merged PRs' bodies.
+  - id: R3D-PANEL-PURE-CORE-TESTS
+    slice:
+      - PANEL
+    name: >-
+      R3d panel pure-core tests — three unit files (fault-console
+      reader/writer round-trips, journey-log store, dbOp sentence) with
+      every named counter-example live; the export-only seam on
+      fault-console (findings 6-07 #2-4 paydown)
+    brief: docs/plans/2026-12-03-r3d-panel-pure-core-tests.md
+    agent: cheap
+    lead_model: opencode-go/glm-5.3-flash
+    agent_model: opencode-go/glm-5.3-flash
+    session_id: ses_dc1e22a72ffeDB93VEtDDGNoo4
+    tokens_input: 266891
+    tokens_output: 11382
+    tokens_reasoning: 46174
+    tokens_cache_read: 5113600
+    cost_usd: 0
+    human_interventions: 1
+    agent_review_rounds: 1
+    guardrail_failures: 2
+    fix_commits: 0
+    defects_escaped: 0
+    notes: >-
+      Two dispatch rounds against one executor session. Round 1 ended in
+      the executor's DL-6-class STOP (0 code, clean worktree): the brief's
+      tick-label negative demanded asserting hop-0 labels survive relabel
+      while the same brief froze journey-log.js, routed truth through
+      getRunEntries (blind to hop 0), and gave the DOM to e2e — satisfiable
+      through no permitted surface. Human adjudicated option (a) at the
+      lead's design gate (the 1 human_intervention: solicited — fix option
+      + DL-8 registration): the negative reframed to the observable hop>0
+      mechanism; DL-8 registered paired cross-repo with factory-kit#11
+      (PLAN-FORMAT pin-observability clause; neither side done until both
+      land). Round 2 landed the slice: export-only seam (4 const->export
+      const, lead-probed byte-identical), three unit files (13 pins incl.
+      every named counter-example: stage-6 serverAddress ABSENT
+      (executor-proposed adjudication, human-accepted), mystery-kind
+      fall-through, throw-then-still-off, tick-only run [] before AND
+      after relabel, dedupe consecutive-only negative, SELECT ternary both
+      ways incl. not.toBe, unknown dbOp incl. null/undefined). Executor
+      adjudications: stories under PANEL-1 (no bare PANEL task exists);
+      titles/refs verbatim. guardrail_failures: 2 at the true count (the
+      extractor's detector caught 1 of the 2 red verify cycles — a
+      prettier yaml-quoting red and a guard-file-size 301>300 +
+      guard-claims bare-"guarantee" red; both fixed at named cause,
+      nothing weakened — detector shortfall noted here per kit METRICS
+      truth-in-ledger). Lead acceptance probe walked all 13 pins green
+      (227 unit total, 65 e2e) with the manifest refs resolving to their
+      own describe titles.

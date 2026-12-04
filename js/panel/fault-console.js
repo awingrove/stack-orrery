@@ -22,7 +22,11 @@ import { getRailHost, refreshRail } from './rail.js';
 // cache's own state through engine.setCacheBypassed, its console chip reads
 // BYPASS (warn tokens, not the DOWN danger pair), and the 10.20 card's chip
 // carries the node-bypass-chip testid.
-const FAULTS = {
+
+// PINS: the R3d pure-core seam is export-only (no behavior diff) —
+// test/panel/fault-console.test.js::flipFault round-trips all five kinds
+// through the engine's fail-loud setters and faultStateIn reads the component record back
+export const FAULTS = {
   1: [
     {
       id: 'webserver-down',
@@ -132,7 +136,7 @@ const dnsDroppedIn = (snapshot) => Boolean(snapshot.dns?.dropped);
 
 // The warn kinds (bypass, dropped) share the warn-pair chip treatment —
 // out of the path, not down; down/primary/worker keep the danger pair.
-const warnKind = (kind) => kind === 'bypass' || kind === 'dropped';
+export const warnKind = (kind) => kind === 'bypass' || kind === 'dropped';
 
 // Per-kind readers and writers: unknown kinds fall through to the down
 // convention (serverAddress + setServerDown), the B-6 slice-1 default.
@@ -143,7 +147,7 @@ const READERS = {
   dropped: dnsDroppedIn,
 };
 
-const faultStateIn = (snapshot, fault) =>
+export const faultStateIn = (snapshot, fault) =>
   fault.kind in READERS ? READERS[fault.kind](snapshot) : downIn(snapshot, fault.serverAddress);
 
 // The fault write goes through the engine's own fail-loud setter, exactly
@@ -157,7 +161,7 @@ const WRITERS = {
   dropped: (engine, fault, next) => engine.setDnsDropped(next),
 };
 
-const flipFault = (engine, fault, next) =>
+export const flipFault = (engine, fault, next) =>
   fault.kind in WRITERS
     ? WRITERS[fault.kind](engine, fault, next)
     : engine.setServerDown(fault.serverAddress, next);

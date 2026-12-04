@@ -395,3 +395,39 @@ defects:
       Same-repo, same change: scripts/guard-metrics.mjs gains the entry-to-tick
       rule (an entry whose brief still shows an unticked step is red), and
       AGENTS.md §2 Step 3 names the same-change pairing the guard enforces.
+  - id: DL-8
+    title: >-
+      A named counter-example pin could require an observation surface the same
+      brief forbids — DL-6's satisfiability clause scoped manifest refs only
+    found: 2026-12-03
+    injection_stage: >-
+      Step-1 brief authoring + human design sign-off (R3d brief, 2026-12-03) —
+      the tick-label negative demanded asserting that hop-0 crowd-tick labels
+      survive relabel, while the same brief froze journey-log.js, routed truth
+      through getRunEntries (which filters hop > 0 out), and assigned the
+      rendered list to e2e
+    detection_stage: >-
+      Executor DL-6-class stop at Step 2 (cold dispatch, 2026-12-03) — the
+      contradiction surfaced against journey-log.js:58-62 before any code was
+      written; the executor proved unobservability with a scratch script and
+      reported instead of improvising (the DL-6 remediation's stop protocol
+      working as designed)
+    what: >-
+      The R3d brief's journey-log counter-example was satisfiable through no
+      surface the brief permitted: the only readers of a tick entry's label are
+      the DOM sink (forbidden as truth) and the store reader (blind to hop 0).
+      Since relabel's map cannot touch hop-0 entries at all, the "ticks keep
+      their labels" negative asserts a structurally unreachable wrong — its pin
+      can only cover the mechanism's branch condition, not the rendered label.
+    systemic_gap: >-
+      DL-6's remediation (factory-kit PLAN-FORMAT "Boundary contracts and
+      counter-examples", factory-kit#9/ee6225f) requires manifest fields, ids,
+      and test-refs to be satisfiable in the manifest grammar, but never
+      required a named pin to be assertable through a surface the same brief
+      permits. That scope hole let a self-contradicting negative pass Step-1
+      authoring and the human design gate one brief after DL-6 closed.
+    closed_in: >-
+      Cross-repo pair — awingrove/factory-kit#11 (PLAN-FORMAT.md: satisfiability
+      includes pin observability, naming this row back) + this change's R3d brief
+      amendment (option-a adjudication 2026-12-04: the negative reframed to the
+      observable hop > 0 mechanism). Neither side counts done until both land.
