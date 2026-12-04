@@ -6,6 +6,8 @@
 //      slice id(s) from slices.yaml, and an existing brief file on disk.
 //   3. Past 3 entries (hard gate): every committed plan in docs/plans/*.md has
 //      an entry in the ledger.
+//   4. Entry-to-tick pairing (DL-7): a recorded entry's brief is fully ticked —
+//      a `- [ ]` step on a brief with a ledger entry is Step-3 residue.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { parse } from 'yaml';
 
@@ -69,6 +71,10 @@ for (const [idx, entry] of entries.entries()) {
     seenBriefs.add(entry.brief);
     if (!existsSync(entry.brief)) {
       errors.push(`${label}: brief path '${entry.brief}' does not exist`);
+    } else if (/^\s*- \[ \] /m.test(readFileSync(entry.brief, 'utf8'))) {
+      errors.push(
+        `${label}: brief '${entry.brief}' has unticked steps — entry-to-tick pairing (DL-7)`,
+      );
     }
   }
   if (entry?.agent && !AGENT_CLASSES.has(entry.agent)) {

@@ -77,5 +77,5 @@ target).
       adjudicated shape gated 2026-11-02).
 - [x] Step 2 (Executor sub-agent): cold implementation; `npm run verify`
       green; tick and commit.
-- [ ] Step 3 (Lead session): probe + telemetry `R3C-HOP-TARGETS-TRUTH` +
+- [x] Step 3 (Lead session): probe + telemetry `R3C-HOP-TARGETS-TRUTH` +
       tick, commit.

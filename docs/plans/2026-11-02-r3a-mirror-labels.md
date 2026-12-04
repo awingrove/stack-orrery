@@ -69,5 +69,5 @@ on a dishonest surface is worse than an honest label.
       2026-11-02; option (c) staged as a follow-up).
 - [x] Step 2 (Executor sub-agent): cold implementation; `npm run verify`
       green; tick and commit.
-- [ ] Step 3 (Lead session): probe + telemetry `R3A-MIRROR-LABELS` +
+- [x] Step 3 (Lead session): probe + telemetry `R3A-MIRROR-LABELS` +
       tick, commit.
