@@ -283,6 +283,9 @@ slices:
       - unit: "test/panel/model.test.js::an all-down stage-6 journey relabel resolves to the shape's own abort denominator (3 host-less / 4 hosted / 6 cdn), never the nominal 9"
       - unit: "test/panel/model-stage6.test.js::the three stage-6 refusal panel shapes (host-less / hosted / cdn) with the LB card and the shape's own totals"
       - unit: test/panel/inspector-parity.test.js::the inspector mirrors carry honest labels and resolvable sources — every entry names a real js/sim file, every code string names its factory, and the excerpt notice rides every panel
+      - unit: 'test/panel/fault-console.test.js::the fault console reads and writes real component state — the FAULTS registry per stage, five-kind flipFault round-trips through the engine setters, and the down-convention default'
+      - unit: 'test/panel/journey-log.test.js::the journey log store keeps runs honest — consecutive-emission dedupe, the 20-entry cap, run-denominator relabeling, and compare-tray copies that later trims cannot rewrite'
+      - unit: 'test/panel/model-dbop.test.js::the database-hop sentence is pinned — the four dbOpSentence branches including the WRITE_DOWN refusal, with the fresh/stale SELECT ternary pinned both ways'
     entry_point: index.html -> Diagram Panel link
 
 allowlist:
