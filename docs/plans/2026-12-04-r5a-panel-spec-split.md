@@ -39,12 +39,14 @@ fall back to stage 1 on unknown ?stage=9 without errors`.
 
 ### 2. NEW e2e/panel-helpers.js (the fault-console-helpers.js pattern)
 
-- DOCUMENTS: header, NO tests inside; exports only what ≥2 of the three
-  specs use: `stepHops(page, hops)` — the `btn-next-hop` stepper loop that
-  today repeats inline across the ladder and hygiene specs.
+- DOCUMENTS: header, NO tests inside; the helper set is FROZEN by
+  contract: `stepHops(page, hops)` only — the `btn-next-hop` stepper the
+  ladder spec's trace tests walk. Amended 2026-12-04 after the lead's
+  false premise ("repeats across ladder and hygiene" — the loop is
+  ladder-local); human kept the helper and re-gated this section.
 - NAMED NEGATIVE (the pattern's boundary): the req-method/url-input
-  composer used by the ladder spec only STAYS INLINE — panel-helpers.js is
-  not a kitchen sink; a helper with a single consuming spec is a defect.
+  composer STAYS INLINE in the ladder spec, and any second export needs a
+  design-gate revisit — panel-helpers.js is not a kitchen sink.
 
 ### 3. Move, don't rewrite (the tests are the contract)
 
@@ -80,8 +82,9 @@ fall back to stage 1 on unknown ?stage=9 without errors`.
 
 - [x] Step 1 (Lead session): human design sign-off 2026-12-04 (test-only
       refactor — no visual pattern, no DESIGN.md amendment; the §1 map and
-      the §2 single-consumer negative gated with the contracts), commit.
+      the §2 boundary gated with the contracts; §2 amended + re-gated the
+      same day after the lead's premise error), commit.
 - [x] Step 2 (Executor sub-agent): cold implementation; `npm run verify`
       green; tick and commit.
-- [ ] Step 3 (Lead session): probe + telemetry `R5A-PANEL-SPEC-SPLIT` +
+- [x] Step 3 (Lead session): probe + telemetry `R5A-PANEL-SPEC-SPLIT` +
       tick, commit.

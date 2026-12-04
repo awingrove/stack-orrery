@@ -1582,3 +1582,50 @@ entries:
       truth-in-ledger). Lead acceptance probe walked all 13 pins green
       (227 unit total, 65 e2e) with the manifest refs resolving to their
       own describe titles.
+  - id: R5A-PANEL-SPEC-SPLIT
+    slice:
+      - PANEL
+    name: >-
+      R5a panel spec split — panel.spec.js (450/450, zero headroom) split
+      into overload / stage-ladder / hygiene specs + panel-helpers.js;
+      14 titles byte-identical, 29 manifest refs re-pointed (finding 7-01
+      paydown)
+    brief: docs/plans/2026-12-04-r5a-panel-spec-split.md
+    agent: cheap
+    lead_model: opencode-go/glm-5.3-flash
+    agent_model: opencode-go/glm-5.3-flash
+    session_id: ses_dbe10296affePa0gQ1tUnbaTAM
+    tokens_input: 103273
+    tokens_output: 10906
+    tokens_reasoning: 11100
+    tokens_cache_read: 1541696
+    cost_usd: 0
+    human_interventions: 1
+    agent_review_rounds: 1
+    guardrail_failures: 1
+    fix_commits: 0
+    defects_escaped: 0
+    notes: >-
+      One dispatch round, one gate red (true count, detector agrees): the
+      brief's "Nothing else" manifest clause missed that deleting
+      panel.spec.js trips guard-plan-ticks (8 historical briefs' ticked
+      steps name the path) and guard-debt (TD-10's where names it). Fixed
+      at named cause with zero scripts/ diffs (lead-probed): the historical
+      ticks carry the register's "was e2e/panel.spec.js" annotation and
+      TD-10's paid-down clause moved to un-backticked prose — no guard,
+      test, or manifest rule weakened. BRIEF-CONTRACT DEFECT (third class
+      through the design gate; the human's call recorded): §2's premise
+      ("the hop loop repeats across ladder and hygiene specs") was false —
+      the loop is ladder-local — so the signed §2 negative ("a helper with
+      a single consuming spec is a defect") condemned the delivered
+      stepHops helper. Human adjudication 2026-12-04 (the 1
+      human_intervention, solicited): amend §2 — helper set FROZEN by
+      contract, keep the helper — and DL-9 (premises unverified at Step 1)
+      CONSIDERED AND DECLINED as a one-off lead recon slip, not a
+      systemic gap; this note is the positive record of that judgment
+      (the R6b considered-and-declined concept, pre-rule). Executor
+      adjudications held under lead probe: 14 titles byte-identical
+      (sorted diff), §1 membership map exact, §2 composer inline in the
+      ladder spec, §3 untouched bits (>= 5 threshold + boot-render PINS
+      comment) moved verbatim; 29 refs re-pointed, zero panel:: remain;
+      e2e 65 with the panel titles under three spec names.
