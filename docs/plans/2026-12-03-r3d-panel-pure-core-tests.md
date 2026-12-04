@@ -115,4 +115,4 @@ refusal through the shared seam` — integration through the two
       contracts), commit.
 - [x] Step 2 (Executor sub-agent): cold implementation; `npm run verify`
       green; tick and commit.
-- [ ] Step 3 (Lead session): probe + telemetry `R3D-PANEL-PURE-CORE-TESTS` + tick, commit.
+- [x] Step 3 (Lead session): probe + telemetry `R3D-PANEL-PURE-CORE-TESTS` + tick, commit.
