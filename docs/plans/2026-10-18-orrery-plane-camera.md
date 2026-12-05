@@ -151,12 +151,12 @@ Exports `initViewport({ viewportEl, worldEl, svgEl, getStage, getUsers })`:
 ## Steps
 
 - [x] **Step 1: Update `scripts/guard-file-size.mjs`, `AGENTS.md`, `DESIGN.md`, and commit this brief** at `docs/plans/2026-10-18-orrery-plane-camera.md`.
-- [x] **Step 2: Implement `js/panel/camera.js`, `js/panel/layout.js`, `js/panel/viewport.js`, update `panel.html`, `css/panel/canvas.css`, `js/panel/render.js`, `js/panel/panel.js`, add unit tests in `test/panel/camera.test.js`, e2e test in `e2e/panel.spec.js`, and update `slices.yaml` and `storymap.yaml`.**
+- [x] **Step 2: Implement `js/panel/camera.js`, `js/panel/layout.js`, `js/panel/viewport.js`, update `panel.html`, `css/panel/canvas.css`, `js/panel/render.js`, `js/panel/panel.js`, add unit tests in `test/panel/camera.test.js`, e2e test in `was e2e/panel.spec.js`, and update `slices.yaml` and `storymap.yaml`.**
       Verify: `npm run verify` green. (Done in commit d86e53c; note: the plan's
       polar formula gives x=141 at -48° but the node table pins x=140 — the
       pinned card coordinates are honored and documented in layout.js.)
 - [x] **Step 3: Tick completed steps in `docs/plans/2026-10-18-orrery-plane-camera.md`** and re-run `npm run verify`.
-- [x] **Step 4: Add live on-screen tuning controls in the camera HUD (`#ring-gap-slider` + `#ring-gap-value` for ring spacing and `#zoom-speed-slider` + `#zoom-speed-value` for zoom speed) wired through `js/panel/layout.js` and `js/panel/viewport.js`, with unit and e2e assertions in `test/panel/camera.test.js` and `e2e/panel.spec.js`, and tick this step.**
+- [x] **Step 4: Add live on-screen tuning controls in the camera HUD (`#ring-gap-slider` + `#ring-gap-value` for ring spacing and `#zoom-speed-slider` + `#zoom-speed-value` for zoom speed) wired through `js/panel/layout.js` and `js/panel/viewport.js`, with unit and e2e assertions in `test/panel/camera.test.js` and `was e2e/panel.spec.js`, and tick this step.**
       Verify: `npm run verify` green.
 - [x] **Step 5: Replace the anonymous Crowd concept and path-chip shortcuts with addressable Browser nodes on Ring 3 (mini-IPs 10.2 through 10.(N+1)) — compact clickable browser nodes for all non-selected browsers, expanding the clicked browser into the full browser card (node-browser) with GET/POST chooser, URL input, Go button, and response display — and tick this step.**
       Verify: `npm run verify` green.

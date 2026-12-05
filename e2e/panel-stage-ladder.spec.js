@@ -1,62 +1,13 @@
 import { test, expect } from '@playwright/test';
 
-// The overload story, asserted on the real page served by the real static
-// server (TEST-RULES: no doubles; the app answers its own HTTP). The sim
-// runs from a fixed seed, so the tick sequence — and therefore these
-// thresholds — are identical on every run.
-test('should show queue depth climbing as simulated users increase', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('main').getByRole('link', { name: 'Diagram panel' }).click(); // click-through arrival
-  // PINS: boot-render gate — the 5-dot default crowd only exists after module init, which rewrites the slider from the deep link (a pre-boot fill was silently reset: CI race).
-  await expect(page.getByTestId('user-dots').locator('> *')).toHaveCount(5);
-  await page.getByTestId('users-slider').fill('20');
-  await expect(page.getByTestId('user-dots').locator('> *')).toHaveCount(20);
+import { stepHops } from './panel-helpers.js';
 
-  await page.getByTestId('start-button').click();
-
-  // Arrival (~10/tick at p=0.5 over 20 users) beats service (4/tick):
-  // queue depth must become visible as climbing UI state, not prose.
-  await expect
-    .poll(async () => Number(await page.getByTestId('queue-depth').textContent()), {
-      timeout: 10_000,
-    })
-    .toBeGreaterThanOrEqual(5);
-
-  // Latency is live UI state too: served responses cost at least one tick.
-  const latency = await page.getByTestId('latency').textContent();
-  expect(Number.parseInt(latency, 10)).toBeGreaterThanOrEqual(100);
-
-  // The clock is running and work is being done.
-  const served = Number(await page.getByTestId('served').textContent());
-  expect(served).toBeGreaterThan(0);
-
-  await page.getByTestId('start-button').click(); // pause keeps state
-  const depthAtPause = await page.getByTestId('queue-depth').textContent();
-  await page.waitForTimeout(300);
-  await expect(page.getByTestId('queue-depth')).toHaveText(depthAtPause);
-});
-
-// The sim runs from a fixed seed, so the first manual tick's exchange is
-// identical on every run; the inspector shows the wire record verbatim.
-test('should step a single tick and display the slim HTTP exchange over mini-IP 10.1', async ({
-  page,
-}) => {
-  await page.goto('/panel.html');
-
-  await expect(page.getByTestId('server-address')).toHaveText('10.1');
-  await expect(page.getByTestId('exchange-inspector')).toHaveText('No requests served yet');
-
-  await page.getByTestId('step-button').click();
-  await expect(page.getByTestId('tick')).toHaveText('1');
-  await expect(page.getByTestId('exchange-inspector')).toHaveText(
-    '10.6 -> 10.1 GET /about => 200 This is the about page',
-  );
-
-  // A manual step advances the clock once without starting the interval timer.
-  await page.waitForTimeout(300);
-  await expect(page.getByTestId('tick')).toHaveText('1');
-  await expect(page.getByTestId('server-address')).toHaveText('10.1');
-});
+// Per-stage trace story spec (split from e2e/panel.spec.js by the R5a
+// brief, the teaching.spec.js precedent): the stage ladder's hop-by-hop
+// traces, inspector headlines, and journey-log order. Titles are manifest
+// ref keys (PANEL-1..PANEL-5) — moved byte-identical. The req-method /
+// url-input composer stays inline here: a single consuming spec does not
+// enter panel-helpers.js (R5a §2 named negative).
 
 // The interactive trace runs through the same sim machinery as the crowd:
 // enter a path in the mini-browser, step the 4 hops ("emit, route, serve,
@@ -68,7 +19,7 @@ test('should trace a custom URL hop-by-hop into the browser viewport and inspect
   await page.goto('/panel.html');
 
   await page.getByTestId('url-input').fill('/about');
-  for (let hop = 0; hop < 4; hop++) await page.getByTestId('btn-next-hop').click();
+  await stepHops(page, 4);
 
   await expect(page.getByTestId('browser-rendered-body')).toHaveText('This is the about page');
   await expect(page.getByTestId('browser-status-badge')).toContainText('200');
@@ -95,7 +46,7 @@ test('should switch to Stage 2, alternate requests across 10.11 and 10.12 via th
   await expect(page.getByTestId('server-2-address')).toHaveText('10.12');
   await expect(page.getByTestId('lb-next-backend')).toHaveText('Next -> 10.11');
 
-  for (let hop = 0; hop < 5; hop++) await page.getByTestId('btn-next-hop').click();
+  await stepHops(page, 5);
   await expect(page.getByTestId('hop-status')).toContainText('Hop 5/5');
   await expect(page.getByTestId('lb-next-backend')).toHaveText('Next -> 10.12');
   await expect(page.getByTestId('lb-backend-1')).toHaveText('10.11 WebServer-1 (1)');
@@ -130,7 +81,7 @@ test('should switch to Stage 3, warm Cache 10.20 on a miss from 10.11, serve a h
 
   // First trace: the cold cache lookup misses; the 200 response fills the
   // shared entry (cache-aside set).
-  for (let hop = 0; hop < 6; hop++) await page.getByTestId('btn-next-hop').click();
+  await stepHops(page, 6);
   await expect(page.getByTestId('hop-status')).toContainText('Hop 6/6');
   await expect(page.getByTestId('cache-stats')).toHaveText('Hits: 0 · Misses: 1 · TTL: 10t');
   await expect(page.getByTestId('cache-entries-list')).toContainText('/about');
@@ -138,7 +89,7 @@ test('should switch to Stage 3, warm Cache 10.20 on a miss from 10.11, serve a h
 
   // Second trace: round-robin moves to 10.12; the shared entry answers a
   // warm HIT — one cache, two backends.
-  for (let hop = 0; hop < 6; hop++) await page.getByTestId('btn-next-hop').click();
+  await stepHops(page, 6);
   await expect(page.getByTestId('cache-stats')).toHaveText('Hits: 1 · Misses: 1 · TTL: 10t');
   await expect(page.getByTestId('lb-backend-2')).toHaveText('10.12 WebServer-2 (1)');
   await expect(page.getByTestId('browser-rendered-body')).toHaveText('This is the about page');
@@ -170,7 +121,7 @@ test('should switch to Stage 4, write to Primary 10.30 on POST, observe replica 
   // database hop shows the WRITE and the rendered body is the updated row.
   await page.getByTestId('req-method').selectOption('POST');
   await page.getByTestId('url-input').fill('/about');
-  for (let hop = 0; hop < 7; hop++) await page.getByTestId('btn-next-hop').click();
+  await stepHops(page, 7);
   await expect(page.getByTestId('hop-status')).toContainText('Hop 7/7');
   await expect(page.getByTestId('browser-rendered-body')).toHaveText('Updated /about at tick 1');
   await expect(page.getByTestId('db-stats')).toHaveText('Reads: 0 · Writes: 1 · Lag: 3t');
@@ -182,11 +133,11 @@ test('should switch to Stage 4, write to Primary 10.30 on POST, observe replica 
   // Hop 5/7 (the database hop) is asserted mid-trace, then the final 2 hops
   // land the stale row on the browser.
   await page.getByTestId('req-method').selectOption('GET');
-  for (let hop = 0; hop < 5; hop++) await page.getByTestId('btn-next-hop').click();
+  await stepHops(page, 5);
   await expect(page.getByTestId('hop-status')).toContainText(
     'Database SELECT @ Replica (10.31) — STALE (lag 3t)',
   );
-  for (let hop = 0; hop < 2; hop++) await page.getByTestId('btn-next-hop').click();
+  await stepHops(page, 2);
   await expect(page.getByTestId('browser-rendered-body')).toHaveText('This is the about page');
   await expect(page.getByTestId('cache-stats')).toHaveText('Hits: 0 · Misses: 1 · TTL: 10t');
   await expect(page.getByTestId('db-stats')).toHaveText('Reads: 1 · Writes: 1 · Lag: 3t');
@@ -194,14 +145,14 @@ test('should switch to Stage 4, write to Primary 10.30 on POST, observe replica 
   // Two more GET traces push the clock to tick 4 = applyAtTick: trace 3
   // (tick 3) still reads stale; trace 4 (tick 4) reads fresh from the caught
   // -up replica (P v2 · R v2, no lag row) and warms the cache at last.
-  for (let hop = 0; hop < 7; hop++) await page.getByTestId('btn-next-hop').click();
+  await stepHops(page, 7);
   await expect(page.getByTestId('browser-rendered-body')).toHaveText('This is the about page');
   await expect(page.getByTestId('db-stats')).toHaveText('Reads: 2 · Writes: 1 · Lag: 3t');
-  for (let hop = 0; hop < 5; hop++) await page.getByTestId('btn-next-hop').click();
+  await stepHops(page, 5);
   await expect(page.getByTestId('hop-status')).toContainText(
     'Database SELECT @ Replica (10.31) — fresh',
   );
-  for (let hop = 0; hop < 2; hop++) await page.getByTestId('btn-next-hop').click();
+  await stepHops(page, 2);
   await expect(page.getByTestId('browser-rendered-body')).toHaveText('Updated /about at tick 1');
   await expect(page.getByTestId('db-stats')).toHaveText('Reads: 3 · Writes: 1 · Lag: 3t');
   await expect(page.locator('#db-rows-list .you-pill')).toHaveCount(0);
@@ -264,7 +215,7 @@ test('should switch to Stage 5, process an async POST /jobs job through worker 1
   // WorkerQueue; the queue card counts it and lists the pending FIFO read.
   await page.getByTestId('req-method').selectOption('POST');
   await page.getByTestId('url-input').fill('/jobs');
-  for (let hop = 0; hop < 4; hop++) await page.getByTestId('btn-next-hop').click();
+  await stepHops(page, 4);
   await expect(page.getByTestId('hop-status')).toContainText(
     'Hop 4/8: WebServer (10.11) enqueues job to WorkerQueue (10.40)',
   );
@@ -275,7 +226,7 @@ test('should switch to Stage 5, process an async POST /jobs job through worker 1
 
   // Hops 5-7/8: the immediate 202 Accepted reaches the browser while the
   // worker is still running — the async point of the whole stage.
-  for (let hop = 0; hop < 3; hop++) await page.getByTestId('btn-next-hop').click();
+  await stepHops(page, 3);
   await expect(page.getByTestId('hop-status')).toContainText('Hop 7/8');
   await expect(page.getByTestId('browser-status-badge')).toContainText('202');
   await expect(page.getByTestId('browser-rendered-body')).toHaveText(
@@ -292,16 +243,16 @@ test('should switch to Stage 5, process an async POST /jobs job through worker 1
   // no fake 202, and the tail hop reads the worker idle (DL-4).
   await page.getByTestId('req-method').selectOption('GET');
   await page.getByTestId('url-input').fill('/about');
-  for (let hop = 0; hop < 4; hop++) await page.getByTestId('btn-next-hop').click();
+  await stepHops(page, 4);
   await expect(page.getByTestId('hop-status')).toContainText('Hop 4/8: Database SELECT');
   await expect(page.getByTestId('hop-status')).toContainText('— fresh');
-  for (let hop = 0; hop < 1; hop++) await page.getByTestId('btn-next-hop').click();
+  await stepHops(page, 1);
   // The LB round-robins backends, so the pin does not hardcode 10.11 vs 10.12.
   await expect(page.getByTestId('hop-status')).toContainText('Hop 5/8: WebServer (10.1');
   await expect(page.getByTestId('hop-status')).toContainText(
     '-> "200 This is the about page" (cache ',
   );
-  for (let hop = 0; hop < 3; hop++) await page.getByTestId('btn-next-hop').click();
+  await stepHops(page, 3);
   await expect(page.getByTestId('hop-status')).toContainText(
     'Hop 8/8: Worker (10.41) idle — no async jobs in this trace',
   );
@@ -359,92 +310,9 @@ test('should render a full-trace journey log with hop 1/4 to 4/4 in ascending or
 }) => {
   await page.goto('/panel.html');
 
-  for (let hop = 0; hop < 4; hop++) await page.getByTestId('btn-next-hop').click();
+  await stepHops(page, 4);
 
   const labels = await page.getByTestId('journey-log').locator('.journey-entry').allTextContents();
   const hopRows = labels.map((text) => text.match(/^(hop \d\/4)/)?.[1]);
   expect(hopRows.slice(0, 4)).toEqual(['hop 1/4', 'hop 2/4', 'hop 3/4', 'hop 4/4']);
-});
-
-// Teaching correctness: the HUD legend drawer explains the tick clock, the
-// cache stats trio, the Ring 3 site chips, and the wire-lane labels.
-test('should open the legend drawer and read the tick = 100 ms mapping and lane labels', async ({
-  page,
-}) => {
-  await page.goto('/panel.html');
-
-  const drawer = page.getByTestId('legend-panel');
-  await expect(drawer).toBeHidden();
-  await page.getByTestId('legend-toggle').click();
-  await expect(drawer).toBeVisible();
-  await expect(drawer).toContainText('tick = 100 ms');
-  await expect(drawer).toContainText('TICK_MS = 100');
-  await expect(drawer).toContainText('Hits / Misses / TTL-remaining');
-  await expect(drawer).toContainText('site');
-  await expect(drawer).toContainText('request =>');
-  await expect(drawer).toContainText('<- response');
-  await expect(drawer).toContainText('enqueue =>');
-  await expect(drawer).toContainText('write =>');
-
-  await page.getByTestId('legend-toggle').click();
-  await expect(drawer).toBeHidden();
-});
-
-// Every trace, camera, and load control carries a non-empty title attribute
-// (DESIGN.md Do rule: the learner should not have to guess the control).
-test('should give every trace, camera, and load control a non-empty title', async ({ page }) => {
-  await page.goto('/panel.html');
-
-  const ids = [
-    'btn-url-go',
-    'btn-play-request',
-    'btn-next-hop',
-    'start-button',
-    'step-button',
-    'btn-zoom-fit',
-    'btn-zoom-in',
-    'btn-zoom-out',
-  ];
-  for (const id of ids) {
-    const title = await page.getByTestId(id).getAttribute('title');
-    expect(title, `${id} title`).not.toBeNull();
-    expect(title.trim().length, `${id} title`).toBeGreaterThan(0);
-  }
-});
-
-// URL deep-links restore the panel state on load; stage/slider commits then
-// rewrite the URL in place (history.replaceState — no history spam).
-test('should deep-link ?stage=5&users=30 to stage 5 with 30 browsers', async ({ page }) => {
-  await page.goto('/panel.html?stage=5&users=30');
-  await expect(page.getByTestId('stage-pill-5')).toHaveAttribute('aria-current', 'true');
-  await expect(page.getByTestId('node-queue')).toBeVisible();
-  await expect(page.getByTestId('user-dots').locator('> *')).toHaveCount(30);
-  await page.getByTestId('stage-pill-2').click(); // URL tracks: stage=2&users=30
-  await expect(page).toHaveURL(/stage=2&users=30/);
-});
-
-// Negative-case pin: unknown ?stage=9 falls back to Stage 1 — no crash, no
-// console error, and no pill is half-selected (stage 9 is not shipped).
-test('should fall back to stage 1 on unknown ?stage=9 without errors', async ({ page }) => {
-  const errors = [];
-  page.on('pageerror', (error) => errors.push(error));
-  page.on('console', (msg) => {
-    if (msg.type() === 'error') errors.push(msg.text());
-  });
-  await page.goto('/panel.html?stage=9');
-  await expect(page.getByTestId('stage-pill-1')).toHaveAttribute('aria-current', 'true');
-  await expect(page.getByTestId('server-address')).toHaveText('10.1');
-  expect(errors).toEqual([]);
-});
-
-// Throughput per tick on the SERVED card: clean 0.00/t at tick 0 (no NaN),
-// served/tick after the deterministic first tick.
-test('should show the SERVED card tallying per tick without NaN at tick 0', async ({ page }) => {
-  await page.goto('/panel.html');
-  await expect(page.getByTestId('served')).toHaveText('0');
-  await expect(page.getByTestId('served-rate')).toHaveText('0.00/t');
-  await page.getByTestId('step-button').click(); // fixed seed: tick 1 serves 2
-  await expect(page.getByTestId('tick')).toHaveText('1');
-  await expect(page.getByTestId('served')).toHaveText('2');
-  await expect(page.getByTestId('served-rate')).toHaveText('2.00/t');
 });
