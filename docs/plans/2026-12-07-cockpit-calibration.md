@@ -88,5 +88,5 @@ Calibration only: the job is not a required check and has no verdict line.
 - [x] Step 2 (Executor sub-agent): cold implementation of the three boundary
       contracts, probes run and reported, tick and commit with `npm run verify`
       green.
-- [ ] Step 3 (Lead session): probe the workflow against the plan's constraint
+- [x] Step 3 (Lead session): probe the workflow against the plan's constraint
       list, telemetry and ledger entry, tick, commit.

@@ -94,7 +94,7 @@ jobs:
             cp "$RUNNER_TEMP/cockpit-out/block.md" "$body_file"
           fi
           cat "$body_file" >> "$GITHUB_STEP_SUMMARY"
-          comment_id="$(gh api "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" --jq '.[] | select(.body | contains("<!-- factory-cockpit -->")) | .id' | sed -n '1p')"
+          comment_id="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" --jq '.[] | select(.body | contains("<!-- factory-cockpit -->")) | .id' | sed -n '1p')"
           if [ -n "$comment_id" ]; then
             gh api --method PATCH "repos/${GITHUB_REPOSITORY}/issues/comments/${comment_id}" -F "body=@${body_file}"
           else
