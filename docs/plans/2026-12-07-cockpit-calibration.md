@@ -85,7 +85,7 @@ Calibration only: the job is not a required check and has no verdict line.
 - [x] Step 1 (Lead session): human design sign-off 2026-12-07 (the cockpit
       plan was reviewed and approved in session; step 1 dispatch instructed),
       brief committed.
-- [ ] Step 2 (Executor sub-agent): cold implementation of the three boundary
+- [x] Step 2 (Executor sub-agent): cold implementation of the three boundary
       contracts, probes run and reported, tick and commit with `npm run verify`
       green.
 - [ ] Step 3 (Lead session): probe the workflow against the plan's constraint
