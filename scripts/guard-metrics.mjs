@@ -2,7 +2,8 @@
 // Validates docs/factory/slice-metrics.yaml:
 //   1. Non-vacuity: at least one entry exists.
 //   2. Every entry has required fields, unique id and brief, valid agent class
-//      (cheap | frontier | human), non-negative integer counters, declared
+//      (cheap | frontier | human | worker | strong | reserved), non-negative
+//      integer counters, declared
 //      slice id(s) from slices.yaml, and an existing brief file on disk.
 //   3. Past 3 entries (hard gate): every committed plan in docs/plans/*.md has
 //      an entry in the ledger.
@@ -34,7 +35,10 @@ const COUNTERS = [
   'fix_commits',
   'defects_escaped',
 ];
-const AGENT_CLASSES = new Set(['cheap', 'frontier', 'human']);
+// Tier vocabulary (kit FACTORY.md / METRICS.md): worker, strong, reserved.
+// cheap and frontier stay accepted for entries recorded before the tiers
+// landed; the accepted set only grows.
+const AGENT_CLASSES = new Set(['cheap', 'frontier', 'human', 'worker', 'strong', 'reserved']);
 
 if (!existsSync(METRICS_FILE)) {
   console.error(`guard-metrics: ${METRICS_FILE} does not exist.`);
@@ -78,7 +82,9 @@ for (const [idx, entry] of entries.entries()) {
     }
   }
   if (entry?.agent && !AGENT_CLASSES.has(entry.agent)) {
-    errors.push(`${label}: invalid agent '${entry.agent}' (expected cheap | frontier | human)`);
+    errors.push(
+      `${label}: invalid agent '${entry.agent}' (expected cheap | frontier | human | worker | strong | reserved)`,
+    );
   }
   const sliceList = Array.isArray(entry?.slice) ? entry.slice : entry?.slice ? [entry.slice] : [];
   for (const s of sliceList) {

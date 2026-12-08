@@ -90,7 +90,7 @@ is a model the human marks as reserved.
 
 - [x] Step 1 (Lead session): human design sign-off 2026-12-07 (the cockpit
       plan's model-tier decision and step 6), brief committed.
-- [ ] Step 2 (Executor sub-agent): cold implementation of the three boundary
+- [x] Step 2 (Executor sub-agent): cold implementation of the three boundary
       contracts, probes run and reported, tick and commit with `npm run verify`
       green.
 - [ ] Step 3 (Lead session): probe against the contracts, telemetry and the

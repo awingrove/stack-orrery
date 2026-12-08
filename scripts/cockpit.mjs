@@ -12,6 +12,7 @@ import { join } from 'node:path';
 const SETTINGS = '.github/cockpit-paths.yml';
 const MAX_INPUT_BYTES = 64 * 1024;
 const MAX_LISTED_PATHS = 20;
+const GIT_OPTS = { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 };
 
 function die(message) {
   console.error(`cockpit: ${message}`);
@@ -43,15 +44,16 @@ function globToRegExp(glob) {
 
 function git(args, what) {
   try {
-    return execFileSync('git', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+    return execFileSync('git', args, GIT_OPTS);
   } catch {
     die(`could not read ${what} (git ${args[0]} failed).`);
   }
 }
 
 // Minimal reader for the settings file's fixed shape (top-level `key:` plus
-// `- item` lists and one scalar). Not a YAML parser: a value with a custom
-// tag, alias or anchor makes the input unreadable (reported, not guessed).
+// `- item` lists and plain scalar keys). Not a YAML parser: a value with a
+// custom tag, alias or anchor makes the input unreadable (reported, not
+// guessed).
 function readSettings() {
   let raw;
   try {
@@ -62,7 +64,7 @@ function readSettings() {
   if (Buffer.byteLength(raw, 'utf8') > MAX_INPUT_BYTES) {
     die(`could not read ${SETTINGS} (over ${MAX_INPUT_BYTES} bytes).`);
   }
-  const settings = { protected: [], test_paths: [], human_login: '' };
+  const settings = { protected: [], test_paths: [], human_login: '', ledger: '' };
   let current = null;
   for (const line of raw.split('\n')) {
     const trimmed = line.trim();
@@ -73,8 +75,9 @@ function readSettings() {
       current = Array.isArray(settings[key]) ? key : null;
       continue;
     }
-    if (/^human_login:\s*\S+$/.test(trimmed)) {
-      settings.human_login = trimmed.replace(/^human_login:\s*/, '').trim();
+    if (/^(?:human_login|ledger):\s*\S+$/.test(trimmed)) {
+      const colon = trimmed.indexOf(':');
+      settings[trimmed.slice(0, colon)] = trimmed.slice(colon + 1).trim();
       current = null;
       continue;
     }
@@ -229,6 +232,114 @@ const listOr = (items, render) => {
   return shown;
 };
 
+// --- supervision: ledger entries this pull request adds or edits ------------
+// The ledger travels as data: read with git show, parsed in memory, written
+// nowhere inside the repo. An entry starts at a two-space dash `id:` line and
+// carries four-space `id` / `agent` / `lead_model` / `agent_model` scalars;
+// folded scalars ride by as continuations; an unclassifiable line makes the
+// whole ledger unreadable — reported, not a value.
+const KEYS = new Set(['id', 'agent', 'lead_model', 'agent_model', 'brief']);
+const DIFF_KEYS = ['agent', 'lead_model', 'agent_model'];
+const FIELD = /^ {4}([A-Za-z_][A-Za-z0-9_]*):\s*(.*)$/;
+const BLOCK = /^[>|][+-]?$/;
+const RESERVED = /\breserved\b/i;
+function parseLedger(text) {
+  const entries = [];
+  let inEntries = false;
+  let current = null;
+  for (const line of text.split('\n')) {
+    const t = line.trim();
+    if (t === '' || t.startsWith('#')) continue;
+    if (!inEntries) {
+      if (t !== 'entries:') return null;
+      inEntries = true;
+    } else if (/^ {5,}/.test(line) && current) {
+      // a folded scalar or nested list riding under the current entry
+    } else {
+      const started = /^ {2}- id:\s*(\S.*)$/.exec(line);
+      if (started) {
+        const id = started[1].trim();
+        if (BLOCK.test(id)) return null;
+        current = { id };
+        entries.push(current);
+      } else {
+        const field = FIELD.exec(line);
+        if (!field) return null;
+        const value = field[2].trim();
+        if (current && KEYS.has(field[1]) && value && !BLOCK.test(value)) {
+          current[field[1]] = value;
+        }
+      }
+    }
+  }
+  return entries;
+}
+function gitShow(sha, path) {
+  try {
+    return execFileSync('git', ['show', `${sha}:${path}`], GIT_OPTS);
+  } catch {
+    return null;
+  }
+}
+// undefined = the ledger is absent at that sha; null = present but unreadable.
+const readLedger = (sha) => {
+  const raw = gitShow(sha, settings.ledger);
+  if (raw === null) return undefined;
+  return parseLedger(raw);
+};
+const supervision = { note: 'no ledger entries in this pull request', entries: [] };
+if (settings.ledger === '') {
+  supervision.note = 'no ledger path configured in the settings file';
+} else {
+  const head = readLedger(headSha);
+  const base = head ? readLedger(mergeBase) : null;
+  if (!head || base === null) {
+    supervision.note = 'could not read ledger';
+  } else {
+    const baseById = new Map((base ?? []).map((e) => [e.id, e]));
+    supervision.entries = head
+      .filter((e) => {
+        const before = baseById.get(e.id);
+        return !before || DIFF_KEYS.some((k) => before[k] !== e[k]);
+      })
+      .map((e) => {
+        const flags = [];
+        let briefNote = null;
+        if (e.lead_model !== undefined && e.lead_model === e.agent_model) {
+          flags.push('lead and executor on the same model');
+        }
+        if (e.agent === 'reserved') {
+          if (!(decisions !== null && RESERVED.test(decisions))) {
+            const briefRaw = e.brief === undefined ? null : gitShow(headSha, e.brief);
+            const readable = briefRaw !== null;
+            if (!readable) briefNote = 'brief not readable';
+            if (!readable || !RESERVED.test(briefRaw)) {
+              flags.push('reserved tier without a recorded human decision');
+            }
+          }
+        }
+        return {
+          ...e,
+          agent: e.agent ?? 'unknown',
+          flags,
+          brief_note: briefNote,
+        };
+      });
+  }
+}
+// One line per changed entry: id, tier (or pre-tier class), up to two flags.
+const rowLine = (row) =>
+  [
+    `  - ${codeSpan(row.id)} — ${codeSpan(row.agent)} — `,
+    row.flags.length > 0 ? row.flags.join('; ') : 'no flags',
+    row.brief_note === null ? '' : ` (${row.brief_note})`,
+  ].join('');
+const ledgerNote = () =>
+  supervision.entries.length === 0
+    ? supervision.note
+    : `ledger entries in this pull request: ${supervision.entries.length}`;
+const supervisionMd = [`- **Ledger:** ${ledgerNote()}`, ...listOr(supervision.entries, rowLine)];
+
 const gateMd = `- **Gate:** ${gateLine}`;
 const protectedMd =
   protectedPaths.length === 0
@@ -261,6 +372,7 @@ const block = [
   gateMd,
   ...protectedMd,
   ...churnMd,
+  ...supervisionMd,
   '',
 ].join('\n');
 
@@ -272,6 +384,7 @@ const json = {
   gate: gateLine,
   protected_paths: protectedPaths,
   test_churn: testChurn,
+  supervision: { note: ledgerNote(), entries: supervision.entries },
 };
 
 try {
