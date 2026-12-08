@@ -1,0 +1,102 @@
+name: Cockpit
+
+# Base-anchored instruments job (factory-cockpit plan, calibration step).
+# pull_request_target means this workflow file and scripts/cockpit.mjs come
+# from the base commit: a pull request cannot alter or skip the instrument
+# that reads it. The pull request is only ever diff data — never checked out,
+# imported, or executed. This job does not run on the pull request that adds
+# it (the workflow file is taken from the base branch there); that is
+# expected, not a bug.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+  pull-requests: write
+  checks: write
+
+concurrency:
+  group: cockpit-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  cockpit:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the base commit (workflow source, settings, script)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+
+      - name: Fetch pull-request head (diff data only, not checked out)
+        id: fetch
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if ! git fetch --no-tags origin "refs/pull/${PR_NUMBER}/head"; then
+            echo "status=fetch-failed" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          fetched="$(git rev-parse FETCH_HEAD)"
+          if [ "$fetched" != "$PR_HEAD_SHA" ]; then
+            echo "status=head-mismatch" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "status=ok" >> "$GITHUB_OUTPUT"
+
+      - name: Compute instruments from the base checkout
+        id: compute
+        if: steps.fetch.outputs.status == 'ok'
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          if message="$(node scripts/cockpit.mjs --out-dir "$RUNNER_TEMP/cockpit-out" 2>&1)"; then
+            echo "status=ok" >> "$GITHUB_OUTPUT"
+          else
+            echo "status=instrument-error" >> "$GITHUB_OUTPUT"
+            echo "message=${message}" >> "$GITHUB_OUTPUT"
+          fi
+
+      # The check completes whenever the job completes; an instrument failure
+      # is reported as "instrument error" in the comment and summary, never as
+      # a green-looking block.
+      - name: Upsert instruments comment and job summary
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          FETCH_STATUS: ${{ steps.fetch.outputs.status }}
+          COMPUTE_STATUS: ${{ steps.compute.outputs.status }}
+          COMPUTE_MESSAGE: ${{ steps.compute.outputs.message }}
+        run: |
+          body_file="$RUNNER_TEMP/cockpit-comment.md"
+          if [ "$FETCH_STATUS" != "ok" ]; then
+            printf '%s\n' "instrument error: pull-request head could not be resolved to the expected commit" > "$body_file"
+          elif [ "$COMPUTE_STATUS" != "ok" ]; then
+            printf 'instrument error: %s\n' "$COMPUTE_MESSAGE" > "$body_file"
+          else
+            cp "$RUNNER_TEMP/cockpit-out/block.md" "$body_file"
+          fi
+          cat "$body_file" >> "$GITHUB_STEP_SUMMARY"
+          comment_id="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" --jq '.[] | select(.body | contains("<!-- factory-cockpit -->")) | .id' | sed -n '1p')"
+          if [ -n "$comment_id" ]; then
+            gh api --method PATCH "repos/${GITHUB_REPOSITORY}/issues/comments/${comment_id}" -F "body=@${body_file}"
+          else
+            gh api --method POST "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" -F "body=@${body_file}"
+          fi

@@ -1629,3 +1629,46 @@ entries:
       ladder spec, §3 untouched bits (>= 5 threshold + boot-render PINS
       comment) moved verbatim; 29 refs re-pointed, zero panel:: remain;
       e2e 65 with the panel titles under three spec names.
+  - id: COCKPIT-CALIBRATION
+    slice:
+      - SHELL
+    name: >-
+      Cockpit calibration step 1 — base-anchored instruments comment job
+      (.github/workflows/cockpit.yml, scripts/cockpit.mjs,
+      .github/cockpit-paths.yml): gate result, protected paths, test churn;
+      not a required check, no verdict line
+    brief: docs/plans/2026-12-07-cockpit-calibration.md
+    agent: cheap
+    lead_model: opencode-go/glm-5.4
+    agent_model: opencode-go/glm-5.3-flash
+    session_id: ses_dad7640c1ffe9bMdfmUzSlXpFv
+    tokens_input: 82043
+    tokens_output: 10357
+    tokens_reasoning: 14195
+    tokens_cache_read: 1803904
+    cost_usd: 0
+    human_interventions: 0
+    agent_review_rounds: 1
+    guardrail_failures: 0
+    fix_commits: 0
+    defects_escaped: 0
+    notes: >-
+      Tooling-only calibration slice for the factory-cockpit plan (brief
+      signed off in session 2026-12-07). Executor dispatched cold on the
+      pinned executor model through the harness's general sub-agent (the
+      repo's executor agent definition is not exposed to this harness; the
+      executor.md rules were carried in the dispatch prompt). Executor: 0 red
+      gate runs; it disclosed one verify invocation piped through tail,
+      re-run unpiped green, and one probe-caught script bug (a string spread
+      where an array was expected) fixed before commit; the extractor's
+      detector agrees at 0. Lead review: workflow checked line by line
+      against the plan's twelve constraints; five probes reproduced,
+      including one on the real PR #35 body, which edited ci.yml and five
+      guard scripts under a "None" decisions section (seven protected paths
+      UNNAMED) — the first calibration datum. One lead fix riding the
+      branch: comment lookup paginated so a long PR gets no duplicate
+      comment. Known limits recorded: the job cannot run on the PR that adds
+      it (pull_request_target takes the workflow from the base branch), so
+      the live run is first seen on the next PR after merge; the comment is
+      identified by a marker string, so a reader should confirm its author
+      is github-actions. Action pins verified against the v4 tags.

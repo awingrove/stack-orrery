@@ -1,0 +1,26 @@
+# cockpit-paths — settings for scripts/cockpit.mjs (factory cockpit
+# instruments). Read from the pull request's base checkout only: a pull
+# request that edits this list is judged by the list on its base, not by its
+# own edit. Glob metacharacters are `*` (within one path segment) and `**`
+# (any depth) — the same matcher guard-slices.mjs uses. NAMED NEGATIVE:
+# everything under docs/ is review material and stays unprotected.
+protected:
+  - .github/**
+  - .githooks/**
+  - .opencode/**
+  - AGENTS.md
+  - FACTORY.md
+  - package.json
+  - playwright.config.js
+  - vitest.config.js
+  - eslint.config.js
+  - scripts/cockpit.mjs
+  - scripts/check-pr-notes.mjs
+  - scripts/guard-all.mjs
+  - scripts/guard-*.mjs
+
+test_paths:
+  - test/**
+  - e2e/**
+
+human_login: awingrove
