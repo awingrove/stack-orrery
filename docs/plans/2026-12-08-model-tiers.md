@@ -93,5 +93,5 @@ is a model the human marks as reserved.
 - [x] Step 2 (Executor sub-agent): cold implementation of the three boundary
       contracts, probes run and reported, tick and commit with `npm run verify`
       green.
-- [ ] Step 3 (Lead session): probe against the contracts, telemetry and the
+- [x] Step 3 (Lead session): probe against the contracts, telemetry and the
       ledger entry for this brief (class worker), tick, commit.

@@ -275,8 +275,10 @@ function parseLedger(text) {
   return entries;
 }
 function gitShow(sha, path) {
+  // 4 MB read cap: an oversized ledger or brief reads as unreadable, not as data.
+  const capped = { ...GIT_OPTS, maxBuffer: 4 * 1024 * 1024 };
   try {
-    return execFileSync('git', ['show', `${sha}:${path}`], GIT_OPTS);
+    return execFileSync('git', ['show', `${sha}:${path}`], capped);
   } catch {
     return null;
   }
