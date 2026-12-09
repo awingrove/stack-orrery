@@ -1,4 +1,5 @@
 name: CI
+# cockpit proof edit: a harmless comment on a protected path (plan step 3 negative-path proof)
 
 on:
   push:
