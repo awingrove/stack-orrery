@@ -24,3 +24,7 @@ test_paths:
   - e2e/**
 
 human_login: awingrove
+
+# The supervision instrument reads this ledger from the pull-request head and
+# base with git show, as data; nothing is written to disk inside the repo.
+ledger: docs/factory/slice-metrics.yaml

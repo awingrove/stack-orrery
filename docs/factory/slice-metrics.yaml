@@ -1672,3 +1672,44 @@ entries:
       the live run is first seen on the next PR after merge; the comment is
       identified by a marker string, so a reader should confirm its author
       is github-actions. Action pins verified against the v4 tags.
+  - id: MODEL-TIERS
+    slice:
+      - SHELL
+    name: >-
+      Model tiers — the ledger guard accepts worker / strong / reserved,
+      rule text records tiers instead of model names, and the cockpit gains
+      the supervision instrument
+    brief: docs/plans/2026-12-08-model-tiers.md
+    agent: worker
+    lead_model: opencode-go/glm-5.4
+    agent_model: opencode-go/glm-5.3-flash
+    session_id: ses_da81e04daffeRAH0K4mjAc4k1F
+    tokens_input: 176180
+    tokens_output: 19618
+    tokens_reasoning: 53103
+    tokens_cache_read: 7085056
+    cost_usd: 0
+    human_interventions: 0
+    agent_review_rounds: 1
+    guardrail_failures: 2
+    fix_commits: 0
+    defects_escaped: 0
+    notes: >-
+      Plan step 6 of the factory-cockpit plan; the app half of a cross-repo
+      change that pairs with the factory-kit pull request defining the
+      tiers. First ledger entry recorded under the tier vocabulary. Executor:
+      2 red gate runs at the true count, both lint (no-regex-spaces in the
+      new ledger regexes, fixed at named cause); the extractor's detector
+      saw 1 — detector shortfall recorded here. The executor also reported
+      one self-caught working-tree corruption, restored from git before any
+      commit. A brief defect: one probe named merge commit 0e4d883 as a
+      no-ledger-change case, but that change adds the R2E entry; the
+      executor ran the check on PR 46 instead and reported the mismatch
+      rather than forcing the expected result. Lead review: rule text holds
+      no model name outside the executor pin; supervision reproduced on
+      three past changes (PR 49 lists COCKPIT-CALIBRATION with no flags, PR
+      46 reports no entries, PR 40 lists R2E with the same-model flag). One
+      lead fix riding the branch: the 4 MB read cap on ledger and brief
+      content, which the executor had removed because the real ledger
+      exceeds the old 64 KB cap. scripts/cockpit.mjs stands at 399 of the
+      400-line guard limit; the next instrument needs a split.

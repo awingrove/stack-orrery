@@ -36,14 +36,17 @@ two disagree, the kit wins and this file is fixed in the same change.
   `guard-claims.mjs` (strict `CHECKS` / `PINS` / `DOCUMENTS` claim vocabulary)
   — run together by `npm run guard` and on every commit via
   `.githooks/pre-commit` (`npm run prepare`).
-- **Sub-agent execution (cheap-model executor proof):** the lead session
-  (`opencode-go/gemini-4-argon-contributor`) runs the human design gate and
-  commits Step 1 (`DESIGN.md` + `docs/plans/<feature>.md`, ≤ 120 lines of
-  boundary contracts), then spawns the project `executor` subagent
-  (`.opencode/agents/executor.md`, pinned to `opencode-go/glm-5.3-flash`) to
-  execute Step 2 cold from the brief, and finishes Step 3 by extracting
-  session telemetry via `npm run metrics:extract -- <sessionID>` into
-  `docs/factory/slice-metrics.yaml`.
+- **Sub-agent execution:** the lead session and the executor sub-agent run on
+  the Worker tier by default (the tiers are defined in
+  [factory-kit FACTORY.md](https://github.com/awingrove/factory-kit/blob/main/FACTORY.md);
+  the executor's pin lives in `.opencode/agents/executor.md`). The lead runs
+  the human design gate and commits Step 1 (`DESIGN.md` +
+  `docs/plans/<feature>.md`, ≤ 120 lines of boundary contracts), then spawns
+  the project `executor` subagent to execute Step 2 cold from the brief, and
+  finishes Step 3 by extracting session telemetry via
+  `npm run metrics:extract -- <sessionID>` into
+  `docs/factory/slice-metrics.yaml`. A run on another tier is recorded in the
+  ledger; a Reserved run is decided by the human.
 - **Human gates & rulesets:** per kit — design-before-code, PR approve +
   merge, plan-mandated findings. Server-side: `human-gates-main`
   (PR + approval, no force-push/delete on main), `agent-cannot-touch-anything`

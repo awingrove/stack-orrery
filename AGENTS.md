@@ -56,6 +56,25 @@ Fragments fine. Technical terms stay exact; code blocks unchanged.
   routing/bridges (`10.x` ↔ `20.x`) enter only in the stages where they
   earn their teaching place.
 
+## Model tiers
+
+Ledger entries and rule text record a **tier**, not a model — models and
+prices change weekly, the model filling a tier is pinned in one place
+(`.opencode/agents/executor.md`) and may be swapped without touching a rule
+or a past ledger entry. The tiers are defined in
+[factory-kit FACTORY.md](https://github.com/awingrove/factory-kit/blob/main/FACTORY.md)
+and [METRICS.md](https://github.com/awingrove/factory-kit/blob/main/METRICS.md):
+
+| Tier     | Strength | Price        | When it is used                                                                                                                                              |
+| -------- | -------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Worker   | High     | Low or free  | Default for executors and leads                                                                                                                              |
+| Strong   | Higher   | Above Worker | When a Worker run stops at the two-attempt or second-rejection stop, a design gate on a new boundary, or a full-review chunk; the human chooses at that stop |
+| Reserved | Highest  | High         | Only on an explicit human decision, recorded in the brief or under "Decisions needed"                                                                        |
+
+A free variant of a Worker model is Worker. Price is read against the pinned
+Worker model: Worker is at or below its price, Strong is above it, Reserved
+is a model the human marks as reserved.
+
 ## AI workflow directives
 
 1. **Understand context** before modifying a file: pages → `js/panel` →
@@ -155,7 +174,8 @@ Shells authenticate as `awingrove-opencode` via
 fail-closed sentinel). Runbook:
 [factory-kit AGENT-IDENTITY.md](https://github.com/awingrove/factory-kit/blob/main/AGENT-IDENTITY.md).
 Agents push feature branches and open PRs — never approve, merge, delete,
-or force-push (server-side rulesets, human-only bypass). Closing the agent's
+or force-push (server-side rulesets grant no bypass to anyone; in an
+emergency the admin switches a ruleset off). Closing the agent's
 own PRs is permitted.
 
 ## PR handling (user-directed, 2026-10-26)
