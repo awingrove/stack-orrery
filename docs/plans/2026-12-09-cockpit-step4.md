@@ -88,7 +88,7 @@ Plan step 4 of the factory-cockpit plan. Four changes, one PR:
 
 - [x] Step 1 (Lead session): human design sign-off 2026-12-09 (plan step 4
       approved in session), brief committed.
-- [ ] Step 2 (Executor sub-agent): cold implementation, probes run and
+- [x] Step 2 (Executor sub-agent): cold implementation, probes run and
       reported, tick and commit with `npm run verify` green.
 - [ ] Step 3 (Lead session): probe against the contracts, telemetry and the
       ledger entry for this brief (class worker), tick, commit.
