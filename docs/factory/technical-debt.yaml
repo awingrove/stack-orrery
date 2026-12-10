@@ -51,21 +51,25 @@ open:
     title: >-
       Panel narrative surfaces re-author sim truth without a mechanical tie
     where: >-
-      `js/panel/inspector-source.js:244-269` (workerqueue mirror omits the
+      `js/panel/inspector-source.js:253-281` (workerqueue mirror omits the
       crashed flag, redelivery queue and redeliveredCommits machinery of
-      `js/sim/queue.js:38-177`); `js/panel/teaching.js` quotes trace
-      vocabulary ("STALE (lag 3t)", hop denominators, "Routed: 3") with no
-      binding to what `js/sim/trace.js` / `js/sim/trace-stage6.js` actually
-      emit
+      `js/sim/queue.js`; shape-only parity pins cannot see content drift) —
+      RESIDUAL after R3a/R3b (2026-12-10 light review)
     what: >-
-      The inspector code panel claims to render "the executable truth" and
-      teaches simplified mirrors of sim components; the teaching drawer is a
-      stage-keyed prose table quoting sim output fragments. Both drift
-      silently — drift is detectable only by eye review, and no test
-      compares mirror text to sim source or prose fragments to emitted
-      frames. DL-1's defect class (narrative not sourced from the sim)
-      reappearing through hand-authored teaching surfaces rather than trace
-      machines.
+      PARTIALLY PAID (R3a-mirror-labels + R3b-teaching-vocab, PR #42): the
+      label drift vector is closed (EXCERPT_NOTE honest-excerpt headers +
+      structural parity pins, inspector-parity.test.js) and the vocab
+      drift vector is closed (TRACE_VOCAB frozen 11-token export with the
+      drawer→walk→source triangle pin, teaching-vocab.test.js — drift on
+      that surface cannot happen silently). What remains is mirror-code
+      content drift: the parity pins check shape only (key sets, file
+      resolution, factory names), so a mirror's code body can go stale
+      silently — the workerqueue excerpt names no crash/redelivery
+      machinery, references an undeclared `nextJobId`, and returns an
+      undefined `snapshot` (light-review finding 2-02; the stage-5
+      teaching story names machinery the excerpt omits, 2-03). The
+      October option-c (render real source via fetch) remains the
+      stronger retirement.
     interest: >-
       A cache HIT on screen should read the same ledger row the sim just
       filled; a simplified-but-asserted workerqueue mirror means the learner
@@ -73,43 +77,11 @@ open:
       sim does not run. This is the DL-1 defect class reappearing through a
       hand-authored surface the current guards do not watch.
     paydown: >-
-      Stages R3a/R3b of docs/reviews/2026-10-31-full-review/recommendations.md —
-      render the real source via fetch (CSP-fine) or re-label the mirrors as
-      simplified excerpts plus a structural-parity unit test; export a
-      TRACE_VOCAB from the trace machines and bind every teaching fragment
-      to it (or assert quoted fragments appear verbatim in real traceHop
-      output).
-  - id: TD-9
-    title: >-
-      Contract knowledge duplicated across layers reconciled only by copy
-      or comment
-    where: >-
-      hop totals: `js/panel/model.js:15` and `js/panel/panel.js:36` both
-      carry TOTAL_HOPS and `js/panel/panel.js:47-55` re-derives
-      `js/sim/trace-stage6.js:183-188`'s final-hop ladder by hand; mini-IP
-      validation: the `MINI_IP` regex is declared in seven files
-      (network, router, browser-seat, cdn, loadbalancer, dns, browser
-      inline); address defaults: `js/sim/engine.js:50-54` vs
-      `js/sim/router.js:20-23`; panel-side sim defaults: ttlTicks 10/300,
-      lag 3, jobDuration 2, serviceRate 4 restated as `??` fallbacks in
-      model.js, inspector-state.js and stage6-registry.js; naming drift:
-      sim serviceRate vs panel serviceRatePerTick
-    what: >-
-      The same contract numbers live in several files each and agree by
-      copy-paste or authorial care, not by import; the single-definition
-      hygiene the modeling contract demands therefore costs one conceptual
-      change but eight edit sites, with silent desync as the failure mode.
-    interest: >-
-      Every future rebalance (a TTL change, a hop-count change, a new
-      subnet shape, a Stage 7) must land in every copy contractually — and
-      the failure mode is silent lies in zero-state fallback paths the
-      happy-path test never reaches.
-    paydown: >-
-      Stages R2a/R2b of docs/reviews/2026-10-31-full-review/recommendations.md —
-      a shared finalHop(stage, trace?) seam in trace-helpers.js (feasibility
-      adjudicated: feasible-with-caveats), one address.js, one sim-defaults
-      module (or always-populated snapshots), and a serviceRate rename with
-      a consumer check.
+      docs/reviews/2026-12-10-light-full-review/recommendations.md Stage R9 —
+      extend pinsFor with a content-shape check (the mirror must mention
+      each method the real snapshot returns) AND/OR clean the workerqueue
+      excerpt (declare nextJobId, define snapshot, add the crash seam),
+      OR execute the October option-c fetch-render.
   - id: TD-10
     title: >-
       Six files pinned at their size gates awaiting planned single-responsibility
@@ -141,33 +113,93 @@ open:
       interaction listeners extraction, engine.js/trace.js pre-splits, and
       the inspector-state data-table module with restored narrative
       comments.
-  - id: TD-11
+  - id: TD-12
     title: >-
-      Factory metrics ledger conventions blur intervention semantics and
-      leave debt candidates without a register home
+      Paydown stages land without register-row reconciliation; narrowing
+      and closure live in slice notes, not the row
     where: >-
-      `docs/factory/slice-metrics.yaml:588` records `fix_commits: 0` for
-      R1-CONTROL-ROOM despite follow-up commit 508746d; the b6f
-      FOLLOW-UP CANDIDATE (dead faults empty-state) lives only in the
-      notes field of the entry at `:892` rather than in the register
+      `docs/factory/technical-debt.yaml` (TD-8/TD-9/TD-11 all carried
+      landed paydown stages — R3a/R3b, R2a/R2b/R2c, R6b-declined — while
+      staying open with unnarrowed `what` fields; verified by the
+      2026-12-10 light review, findings 3-01/3-02/3-03)
     what: >-
-      The audit-trail honesty held (chunk-9 deep-dive 9-05: the 2026-10-26
-      register silence audited candidate-by-candidate and ruled honest —
-      every follow-up showing in-gate catches, not escapes), but the
-      judgments live in per-slice free-form notes: a future reader must
-      read every notes field to find debt candidates, and cannot compare
-      solicited model approvals with unsolicited corrections under the
-      single human_interventions counter.
+      The register row's lifecycle ends at paydown-slice merge, not at row
+      reconciliation: the metrics guard enforces brief ticks (DL-7) but
+      nothing ties a landed paydown slice to its register row, so rows
+      read as open for a month after their named stages land and declines
+      live only in ledger notes. This review reconciled the three rows and
+      closed TD-9/TD-11; the gap is the missing tie itself.
     interest: >-
-      The register's authority depends on candidates having a predictable
-      home; notes-embedded debt decisions will be lost in 2027's volume.
+      The register is the factory's memory of what is owed; rows shown
+      open for paid debt (or silent about declines) mislead every scanner
+      — lead probes, future reviews, and the human — and erode the
+      candidate-at-birth discipline DL-7 built.
     paydown: >-
-      Stage R6b of docs/reviews/2026-10-31-full-review/recommendations.md —
-      split human_interventions into solicited/unsolicited fields (or add
-      an approval-notes field), codify a considered-and-declined register
-      subsection so "not a defect" has a positive record, and add a
-      brief-template note that guard-claims' claim vocabulary is enforced
-      on source comments, not briefs.
+      Rule text captured same-change (AGENTS.md §2 Step 3 reconciliation
+      sentence, this review's PR); staged as Stage R7 of
+      docs/reviews/2026-12-10-light-full-review/recommendations.md — a
+      brief-sized guard-metrics extension: an entry whose brief's
+      contracts name a register row requires that row closed or narrowed
+      in the same change (or records the no-row adjudication).
+  - id: TD-13
+    title: >-
+      Defaults one-home is incomplete at the engine constructor layer
+    where: >-
+      `js/sim/engine.js:43` (`replicationLagTicks = 3`),
+      `js/sim/engine.js:48` (`jobDurationTicks = 2`),
+      `js/sim/engine.js:55` (`edgeTtlTicks = 10` — no DEFAULT_ home at
+      all), `js/sim/webserver.js:38` (`serviceRate = 4` mirrors
+      DEFAULT_SERVICE_RATE without importing), `js/sim/registry.js:52-57`
+      (stage-6 seat literals overlapping addresses.js exports) — 2026-12-10
+      light-review findings 1-01/1-02
+    what: >-
+      The R2b one-home paydown unified the seven sites the TD-9 where-field
+      named, but the engine constructor layer kept its inline literals
+      (two documented as a deliberate R2b scope-out, one predating any
+      home), webserver.js mirrors its default unimported, and the
+      registry's stage-6 seat rows duplicate address literals. A retint of
+      lag, job duration, or edge TTL must grep rather than follow imports,
+      and defaults.test.js pins leaf factories only — not the engine
+      constructor.
+    interest: >-
+      The one-home discipline is the modeling contract's
+      single-definition hygiene; its failure mode is silent lies in
+      constructor zero-state paths the happy-path pins never read.
+    paydown: >-
+      Stage R8 of docs/reviews/2026-12-10-light-full-review/recommendations.md —
+      engine.js imports DEFAULT_REPLICATION_LAG_TICKS /
+      DEFAULT_JOB_DURATION_TICKS, defaults.js mints DEFAULT_EDGE_TTL_TICKS,
+      webserver.js imports DEFAULT_SERVICE_RATE, registry.js consumes the
+      addresses.js seat exports (or its DOCUMENTS names the parallel
+      home), and defaults.test.js pins the engine constructor defaults.
+  - id: TD-14
+    title: >-
+      Cockpit tier supervision is prose-only — reserved-without-decision
+      never blocks
+    where: >-
+      `scripts/cockpit.mjs:310-322` — the model-tiers supervision flags
+      same-model lead/executor and reserved-tier-without-human-decision in
+      the PR comment but exits 0 (2026-12-10 light review, finding 3-08)
+    what: >-
+      Tier semantics are enforced nowhere mechanically: guard-metrics
+      accepts the tier vocabulary (worker/strong/reserved classes) but not
+      the semantics (reserved requires an explicit human decision), and
+      the cockpit's supervision is a visibility instrument that a reader
+      must act on. Whether that is enough is a process decision the human
+      owns — the tier contract says Reserved is used only on an explicit
+      human decision, but nothing stops a ledger row claiming reserved
+      without one.
+    interest: >-
+      The tier contract's price discipline depends on reserved-tier use
+      being human-authorized; a prose-only signal is the DL-6 class
+      (written discipline without a satisfiability check) one level up.
+    paydown: >-
+      DECISION NEEDED (human, design gate): either add the semantic gate
+      to guard-metrics.mjs (reserved requires a decision annotation in the
+      entry — Stage R10 of
+      docs/reviews/2026-12-10-light-full-review/recommendations.md), or
+      record the decline here and keep supervision as PR-comment-only
+      visibility.
 
 closed:
   - id: TD-6
@@ -201,6 +233,68 @@ closed:
       switches, stage-5 async/sync counter-examples, stage-6 prelude +
       hop-2, CDN HIT/MISS) is the unit file the mapping always claimed. The
       gemini-adjudicated tuple-table refactor rode the same slice (197→120).
+
+  - id: TD-9
+    title: >-
+      Contract knowledge duplicated across layers reconciled only by copy
+      or comment
+    where: >-
+      Historical: hop totals (TOTAL_HOPS ×2 + hand-re-derived final-hop
+      ladder), MINI_IP regex ×7 + 1 inline, subnetOf copies, address
+      defaults (engine.js vs router.js), panel-side sim-default fallbacks,
+      serviceRatePerTick naming drift (October full-review findings
+      1-03..1-06, 3-01..3-09)
+    what: >-
+      The same contract numbers lived in several files each and agreed by
+      copy-paste or authorial care, not by import. All named sites
+      verified paid by the 2026-12-10 light review (finding 3-01):
+      TOTAL_HOPS deleted in favor of the finalHop seam (R2a); MINI_IP and
+      subnetOf single-home in addresses.js (12/2 importers, zero non-home
+      declarations); defaults.js the one home for the five teaching
+      numbers; panel fallbacks read the homes; the serviceRatePerTick key
+      is gone. The residual constructor-layer literals the review found
+      (engine.js:43/:48/:55, webserver.js:38, registry.js:52-57) are a
+      NEW row (TD-13), not this row's scope.
+    interest: >-
+      Every future rebalance had to land in eight edit sites with silent
+      desync as the failure mode — the one-home discipline now holds at
+      the module level the register named.
+    closed: 2026-12-10
+    note: >-
+      Stages R2a/R2b/R2c of the October recommendations all landed
+      (R2A-FINALHOP-SEAM, R2B-ONE-HOME, R2C-POOL-TRUTH); the row
+      reconciliation was missed at each slice's Step 3 for a month —
+      that lifecycle gap is registered as TD-12, and this closure is
+      TD-12's reconciliation in action.
+
+  - id: TD-11
+    title: >-
+      Factory metrics ledger conventions blur intervention semantics and
+      leave debt candidates without a register home
+    where: >-
+      Historical: `docs/factory/slice-metrics.yaml` R1-CONTROL-ROOM
+      fix_commits record; the b6f FOLLOW-UP CANDIDATE living only in a
+      notes field (October full-review finding 9-05's neighborhood)
+    what: >-
+      The audit-trail honesty held (October chunk-9 deep-dive 9-05: the
+      register silence audited candidate-by-candidate and ruled honest),
+      but judgments lived in per-slice free-form notes and debt
+      candidates had no predictable register home. Partially improved
+      since: DL-7/DL-8 (2026-12-03) established same-change capture for
+      every register row with a guard behind it, so candidates now land
+      at birth.
+    interest: >-
+      The register's authority depends on candidates having a predictable
+      home; notes-embedded debt decisions would be lost in 2027's volume.
+    closed: 2026-12-10
+    note: >-
+      Closed by the 2026-12-10 light review (finding 3-03): the named
+      paydown stage R6b was CONSIDERED AND DECLINED 2026-11-23 (recorded
+      in the STE-LEARNINGS-CAPTURE ledger note as pre-rule), and the
+      candidate-home half of the row is superseded by the DL-7-era
+      same-change capture discipline. The residual solicited/unsolicited
+      intervention-split question stays declined; revisit only if a
+      future intervention dispute needs it.
 
 defects:
   - id: DL-1
