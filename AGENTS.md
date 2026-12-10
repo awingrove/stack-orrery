@@ -115,7 +115,12 @@ is a model the human marks as reserved.
        brief-contract tests exist (brief §Tests, including the negative-case
        pins) and that storymap/slices test refs pin the story's own behavior —
        a story marked done whose refs name stale or unrelated tests is a
-       defect (DL-3). **Acceptance probe:** before opening the PR, the lead
+       defect (DL-3). **Register reconciliation (TD-12):** a slice whose
+       work pays down, narrows, or declines a technical-debt.yaml row
+       closes or narrows that row in the same change as its ledger entry —
+       a landed paydown stage whose row still reads open with an
+       unnarrowed `what` is a defect. **Acceptance probe:** before opening
+       the PR, the lead
        demos the slice end to end from the brief's contracts — scripted e2e
        counts — walking each boundary contract including its named counter-
        example; the probe reopens Step 2 on failure. Human screenshot rounds
