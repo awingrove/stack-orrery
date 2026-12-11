@@ -1,7 +1,7 @@
 ---
-description: Factory brief executor — implements committed docs/plans/<feature>.md briefs cold and keeps npm run verify green. This is the Worker-tier executor; the pinned model may change without a rule-text or ledger-entry change. Primary model opencode-go/glm-5.3-flash; RATIFIED free fallbacks when the paid tier is unavailable opencode/glm-5.3-flash-free, opencode/mimo-v2.6-flash-free (user ratification 2026-10-29).
+description: Factory brief executor — implements committed docs/plans/<feature>.md briefs cold and keeps npm run verify green. This is the Worker-tier executor; the pinned model may change without a rule-text or ledger-entry change. Primary model opencode-go/glm-5.3-flash; RATIFIED free fallbacks when the paid tier is unavailable opencode/glm-5.3-flash-free (no longer listed as of 2026-12-11 — check the catalog before use), opencode/mimo-v2.6-flash-free (user ratification 2026-10-29). Pinned 2026-12-11 to the ratified fallback opencode/mimo-v2.6-flash-free while the paid tier is out of credits (user decision 2026-12-11); the pin reverts to the primary when credits return.
 mode: subagent
-model: opencode-go/glm-5.3-flash
+model: opencode/mimo-v2.6-flash-free
 permission:
   edit: allow
   bash: allow
