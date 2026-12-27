@@ -5,18 +5,18 @@ This repo is built by the factory. The process contract lives in
 names this app's instantiation: paths, gate command, stack rules. If the
 two disagree, the kit wins and this file is fixed in the same change.
 
-| Contract                            | Kit doc                                                                                   | This app's instance                                    |
-| ----------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| Process, DoD per slice, human gates | [FACTORY.md](https://github.com/awingrove/factory-kit/blob/main/FACTORY.md)               | this file                                              |
-| Slice manifest grammar + meta-rules | [SLICES.md](https://github.com/awingrove/factory-kit/blob/main/SLICES.md)                 | `slices.yaml` (static-JS flavor, from the kit example) |
-| Briefs, checkbox ticks, cold resume | [PLAN-FORMAT.md](https://github.com/awingrove/factory-kit/blob/main/PLAN-FORMAT.md)       | `docs/plans/`                                          |
-| Pre-briefing design review          | [DESIGN-REVIEW.md](https://github.com/awingrove/factory-kit/blob/main/DESIGN-REVIEW.md)   | Step 1 human design gate before code                   |
-| Debt register shapes                | [DEBT-REGISTER.md](https://github.com/awingrove/factory-kit/blob/main/DEBT-REGISTER.md)   | `docs/factory/technical-debt.yaml`                     |
-| Slice metrics & intervention ledger | [METRICS.md](https://github.com/awingrove/factory-kit/blob/main/METRICS.md)               | `docs/factory/slice-metrics.yaml`                      |
-| CHECKS / PINS / DOCUMENTS           | [CLAIM-LANGUAGE.md](https://github.com/awingrove/factory-kit/blob/main/CLAIM-LANGUAGE.md) | guarantee-comments in `js/**`, `test/**`, `e2e/**`     |
-| The testing line                    | [TEST-RULES.md](https://github.com/awingrove/factory-kit/blob/main/TEST-RULES.md)         | `e2e/**` against the real static server                |
-| Machine GitHub identity & rulesets  | [AGENT-IDENTITY.md](https://github.com/awingrove/factory-kit/blob/main/AGENT-IDENTITY.md) | `.opencode/plugins/agent-identity.js`                  |
-| Design contract format              | [DESIGN.md](https://github.com/awingrove/factory-kit/blob/main/DESIGN.md)                 | `DESIGN.md` (dark-canvas orrery tokens + rules)        |
+| Contract                            | Kit doc                                                                                                   | This app's instance                                    |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Process, DoD per slice, human gates | [FACTORY.md](https://github.com/awingrove/factory-kit/blob/main/FACTORY.md)                               | this file                                              |
+| Slice manifest grammar + meta-rules | [SLICES.md](https://github.com/awingrove/factory-kit/blob/main/SLICES.md)                                 | `slices.yaml` (static-JS flavor, from the kit example) |
+| Briefs, checkbox ticks, cold resume | [PLAN-FORMAT.md](https://github.com/awingrove/factory-kit/blob/main/PLAN-FORMAT.md)                       | `docs/plans/`                                          |
+| Pre-briefing design review          | [DESIGN-REVIEW.md](https://github.com/awingrove/factory-kit/blob/main/DESIGN-REVIEW.md)                   | Step 1 human design gate before code                   |
+| Debt register shapes                | [DEBT-REGISTER.md](https://github.com/awingrove/factory-kit/blob/main/DEBT-REGISTER.md)                   | `docs/factory/technical-debt.yaml`                     |
+| Slice metrics & intervention ledger | [METRICS.md](https://github.com/awingrove/factory-kit/blob/main/METRICS.md)                               | `docs/factory/slice-metrics.yaml`                      |
+| CHECKS / PINS / DOCUMENTS           | [CLAIM-LANGUAGE.md](https://github.com/awingrove/factory-kit/blob/main/CLAIM-LANGUAGE.md)                 | guarantee-comments in `js/**`, `test/**`, `e2e/**`     |
+| The testing line                    | [TEST-RULES.md](https://github.com/awingrove/factory-kit/blob/main/TEST-RULES.md)                         | `e2e/**` against the real static server                |
+| Machine GitHub identity & rulesets  | [agent-identity runbook](https://github.com/awingrove/opencode-identity/blob/main/docs/agent-identity.md) | `.opencode/plugins/agent-identity.js`                  |
+| Design contract format              | [DESIGN.md](https://github.com/awingrove/factory-kit/blob/main/DESIGN.md)                                 | `DESIGN.md` (dark-canvas orrery tokens + rules)        |
 
 ## App specifics
 

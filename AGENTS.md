@@ -172,7 +172,7 @@ is a model the human marks as reserved.
 Shells authenticate as `awingrove-opencode` via
 `.opencode/plugins/agent-identity.js` (token file + isolated `GH_CONFIG_DIR`,
 fail-closed sentinel). Runbook:
-[factory-kit AGENT-IDENTITY.md](https://github.com/awingrove/factory-kit/blob/main/AGENT-IDENTITY.md).
+[opencode-identity agent-identity](https://github.com/awingrove/opencode-identity/blob/main/docs/agent-identity.md).
 Agents push feature branches and open PRs — never approve, merge, delete,
 or force-push (server-side rulesets grant no bypass to anyone; in an
 emergency the admin switches a ruleset off). Closing the agent's
