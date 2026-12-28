@@ -1713,3 +1713,44 @@ entries:
       content, which the executor had removed because the real ledger
       exceeds the old 64 KB cap. scripts/cockpit.mjs stands at 399 of the
       400-line guard limit; the next instrument needs a split.
+  - id: COCKPIT-STEP4
+    slice:
+      - SHELL
+    name: >-
+      Cockpit step 4 — cockpit.mjs split into entry + cockpit-lib.mjs,
+      gate-line dedupe, rejections backstop, and review-path link
+      validation in check-pr-notes.mjs
+    brief: docs/plans/2026-12-09-cockpit-step4.md
+    agent: worker
+    lead_model: opencode-go/glm-5.4
+    agent_model: opencode-go/glm-5.3-flash
+    session_id: ses_da334839dffe3dx6jEc5jFdqx8
+    tokens_input: 125256
+    tokens_output: 21563
+    tokens_reasoning: 34754
+    tokens_cache_read: 3267264
+    cost_usd: 0
+    human_interventions: 0
+    agent_review_rounds: 1
+    guardrail_failures: 0
+    fix_commits: 0
+    defects_escaped: 0
+    notes: >-
+      Plan step 4. Executor: 0 red gate runs; 8 probes, all pass. Split
+      equivalence probe: the block before and after the split is identical
+      except the new Rejections line and rejections JSON key. The no-data
+      probe as worded (head = 40 hex zeros) is unreachable — the entry's
+      merge-base read fails first with a named instrument error, which the
+      workflow posts as "instrument error"; the reachable form (a real sha
+      the API does not know) reads "not checked (API status 422)"
+      gracefully. Lead review confirmed: the 4 MB read cap survived the
+      split; the gate dedupe keeps the newest run per name with an id
+      tiebreak; rejections is labelled a backstop and reports count,
+      longest failing streak and failing shas; check-pr-notes validates
+      only backticked path tokens in the review-path section, with command
+      tokens ignored (the kit specifies link validation only). Lead probes
+      reproduced the executor's: PR 51 one line per check name and 0 build
+      rejections; PR 49 supervision byte-identical. Known limit: the
+      rejections reader hardcodes the check name `build` (the named gate of
+      this repo); a settings-file key would generalise it — deferred, the
+      file is under its line budget now.

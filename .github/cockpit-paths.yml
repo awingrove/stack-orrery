@@ -15,6 +15,7 @@ protected:
   - vitest.config.js
   - eslint.config.js
   - scripts/cockpit.mjs
+  - scripts/cockpit-lib.mjs
   - scripts/check-pr-notes.mjs
   - scripts/guard-all.mjs
   - scripts/guard-*.mjs
