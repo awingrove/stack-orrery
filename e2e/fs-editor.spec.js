@@ -35,6 +35,20 @@ test('should edit a file inline on Stage 1 and serve the new bytes', async ({ pa
   const aboutRow = list.locator('.route-item[data-file="route-about"]');
   await expect(aboutRow).toContainText('This is the about page');
   await aboutRow.hover();
+  // On hover, the pencil button has an opaque surface background and clears
+  // the body text box instead of drawing over it transparently.
+  const editClearance = await aboutRow.evaluate((row) => {
+    const bodyRect = row.querySelector('.fs-body').getBoundingClientRect();
+    const editEl = row.querySelector('.fs-edit');
+    const editRect = editEl.getBoundingClientRect();
+    return {
+      bodyRight: bodyRect.right,
+      editLeft: editRect.left,
+      bg: getComputedStyle(editEl).backgroundColor,
+    };
+  });
+  expect(editClearance.bg).not.toBe('rgba(0, 0, 0, 0)');
+  expect(editClearance.bodyRight).toBeLessThanOrEqual(editClearance.editLeft);
   await aboutRow.locator('.fs-edit').click();
 
   const input = aboutRow.locator('.fs-input');

@@ -85,6 +85,24 @@ test('should pan and zoom the concentric orrery plane and reset with Fit to view
   await expect(page.getByTestId('zoom-speed-value')).toHaveText('1.01x');
 });
 
+// CHECKS: Stage 6's ninth ring at max ring gap (r9 = 9 * 560 = 5040) stays
+// inside the SVG viewBox so the outer ring does not clip on any edge.
+test('should fit all Stage 6 rings inside the SVG viewBox at max ring gap', async ({ page }) => {
+  await page.goto('/panel.html?stage=6');
+  await page.getByTestId('ring-gap-slider').fill('560');
+  const svg = await page.locator('#orrery-svg').evaluate((el) => {
+    const [vx, vy, vw, vh] = el.getAttribute('viewBox').split(' ').map(Number);
+    const radii = [...el.querySelectorAll('.orrery-ring')].map((r) => Number(r.getAttribute('r')));
+    return { vx, vy, vw, vh, maxR: Math.max(...radii), count: radii.length };
+  });
+  expect(svg.count).toBe(9);
+  expect(svg.maxR).toBe(5040);
+  expect(svg.vx).toBeLessThanOrEqual(-svg.maxR);
+  expect(svg.vy).toBeLessThanOrEqual(-svg.maxR);
+  expect(svg.vx + svg.vw).toBeGreaterThanOrEqual(svg.maxR);
+  expect(svg.vy + svg.vh).toBeGreaterThanOrEqual(svg.maxR);
+});
+
 // Ring 3 browsers are addressable: clicking a compact browser node expands
 // it into #node-browser (header updated to that browser's name and mini-IP)
 // and collapses the previously expanded browser into a compact node.
