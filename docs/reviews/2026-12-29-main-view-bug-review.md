@@ -3,6 +3,8 @@
 **Scope:** `#orrery-viewport`, `.orrery-world`, `.orrery-svg`, `.camera-hud`, `.node-card`, `.wire-column`, and live render updates in `panel.html`.
 **Method:** Static audit + live Playwright probes against `scripts/static-server.mjs` at `1280×800`, `900×800`, and `520×800`. Read-only review; no repo files modified.
 
+**Fix status (2027-01-01):** #2 and #9 closed, #4 leaf-text half closed — all three on PR #56 (`fix/main-view-clip-and-fs-edit`). Remaining work confirmed as separate briefs (PR #56 decision 2): #4's list-diffing half (`renderCard` `replaceChildren`, `renderRingBrowsers` rebuild) and #1 (`WORLD_BOUNDS`/`MIN_ZOOM`, needs the camera.test.js pin decision) lead the queue; #3, #5–#8, #10–#14 stay open per the table below.
+
 ---
 
 ## Repo Constraints Affecting Fixes
@@ -195,19 +197,19 @@
 
 ## Summary Table
 
-| #   | Severity | Issue                                                     | Fix Clarity                                 |
-| --- | -------- | --------------------------------------------------------- | ------------------------------------------- |
-| 1   | High     | Stage 6 Fit/pan clipped (`WORLD_BOUNDS`, `MIN_ZOOM`)      | Needs investigation (design + test pin)     |
-| 2   | High     | Ring 9 clips SVG `viewBox` at max `ringGap`               | Obvious (`±5200` / `10400`)                 |
-| 3   | High     | Wheel zoom ignores `deltaY` mag, `deltaY===0`, HUD        | Mostly obvious (tune sensitivity)           |
-| 4   | High     | Every sim tick wipes text selection & rebuilds DOM        | Obvious (`setText`) + investigate list diff |
-| 5   | Medium   | `.camera-hud` overflows on narrow viewports               | Obvious (CSS wrap + max-width)              |
-| 6   | Medium   | Shortcuts steal `Ctrl`/`Meta`; inverted arrow pan         | Obvious (modifier guard + sign flip)        |
-| 7   | Medium   | No resize handling (`ResizeObserver`)                     | Obvious                                     |
-| 8   | Medium   | `users-slider` resets manual zoom on Stage 5/6            | Needs investigation (`autoRefit` contract)  |
-| 9   | Medium   | `.fs-edit` overlaps `.fs-body` transparently              | Obvious                                     |
-| 10  | Low      | `cursor: pointer` over selectable text                    | Obvious                                     |
-| 11  | Low      | Missing `pointerId` filtering on drag                     | Obvious                                     |
-| 12  | Low      | Card `click` fires after drag-selecting text              | Obvious                                     |
-| 13  | Low      | No `user-select: none` on viewport/wire chrome            | Obvious                                     |
-| 14  | Low      | Stage 5 `boundY` (`540`) < `node-queue`/`worker` (`±547`) | Needs investigation (pinned test)           |
+| #   | Severity | Issue                                                     | Fix Clarity                                 | Status                                     |
+| --- | -------- | --------------------------------------------------------- | ------------------------------------------- | ------------------------------------------ |
+| 1   | High     | Stage 6 Fit/pan clipped (`WORLD_BOUNDS`, `MIN_ZOOM`)      | Needs investigation (design + test pin)     | Open — separate brief (PR #56 d2)          |
+| 2   | High     | Ring 9 clips SVG `viewBox` at max `ringGap`               | Obvious (`±5200` / `10400`)                 | Closed — PR #56                            |
+| 3   | High     | Wheel zoom ignores `deltaY` mag, `deltaY===0`, HUD        | Mostly obvious (tune sensitivity)           | Open                                       |
+| 4   | High     | Every sim tick wipes text selection & rebuilds DOM        | Obvious (`setText`) + investigate list diff | Partial — leaf half PR #56; list half open |
+| 5   | Medium   | `.camera-hud` overflows on narrow viewports               | Obvious (CSS wrap + max-width)              | Open                                       |
+| 6   | Medium   | Shortcuts steal `Ctrl`/`Meta`; inverted arrow pan         | Obvious (modifier guard + sign flip)        | Open                                       |
+| 7   | Medium   | No resize handling (`ResizeObserver`)                     | Obvious                                     | Open                                       |
+| 8   | Medium   | `users-slider` resets manual zoom on Stage 5/6            | Needs investigation (`autoRefit` contract)  | Open                                       |
+| 9   | Medium   | `.fs-edit` overlaps `.fs-body` transparently              | Obvious                                     | Closed — PR #56                            |
+| 10  | Low      | `cursor: pointer` over selectable text                    | Obvious                                     | Open                                       |
+| 11  | Low      | Missing `pointerId` filtering on drag                     | Obvious                                     | Open                                       |
+| 12  | Low      | Card `click` fires after drag-selecting text              | Obvious                                     | Open                                       |
+| 13  | Low      | No `user-select: none` on viewport/wire chrome            | Obvious                                     | Open                                       |
+| 14  | Low      | Stage 5 `boundY` (`540`) < `node-queue`/`worker` (`±547`) | Needs investigation (pinned test)           | Open                                       |
