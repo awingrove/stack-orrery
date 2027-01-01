@@ -30,14 +30,14 @@
 
 /* World-space backdrop: concentric rings, spokes, satellites. The SVG's box
    is shifted so its viewBox origin lines up with world (0,0). Covers full
-   circles up to r = 4480, so Stage 6's eight rings at the max ring gap
-   (r8 = 8 * 560 = 4480) do not clip. */
+   circles up to r = 5200, so Stage 6's nine rings at the max ring gap
+   (r9 = 9 * 560 = 5040) do not clip. */
 .orrery-svg {
   position: absolute;
-  left: -4800px;
-  top: -4800px;
-  width: 9600px;
-  height: 9600px;
+  left: -5200px;
+  top: -5200px;
+  width: 10400px;
+  height: 10400px;
   pointer-events: none;
 }
 

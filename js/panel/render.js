@@ -53,6 +53,11 @@ export const els = {
 // compare-tray snapshot accessor live in journey-log.js (guard-file-size
 // split); render.js keeps the snapshot->DOM rendering below it.
 
+function setText(el, value) {
+  const next = String(value);
+  if (el && el.textContent !== next) el.textContent = next;
+}
+
 function badgeClass(display) {
   if (!display) return '';
   return display.status >= 200 && display.status < 400 ? ' status-200' : ' status-err';
@@ -108,7 +113,7 @@ function renderRowsInto(container, rows, textOf) {
 function renderStage6Hud(snapshot) {
   const labels = describeSnapshot(snapshot);
   const dnsStats = $('dns-stats');
-  if (dnsStats) dnsStats.textContent = labels.dnsStatsLabel;
+  setText(dnsStats, labels.dnsStatsLabel);
   const dnsEntries = $('dns-entries-list');
   if (dnsEntries)
     renderRowsInto(
@@ -117,9 +122,9 @@ function renderStage6Hud(snapshot) {
       (e) => `${e.name} · ${e.target} · ttl ${e.ttlRemaining}t`,
     );
   const routerStats = $('router-stats');
-  if (routerStats) routerStats.textContent = labels.routerStatsLabel;
+  setText(routerStats, labels.routerStatsLabel);
   const cdnStats = $('cdn-stats');
-  if (cdnStats) cdnStats.textContent = labels.cdnStatsLabel;
+  setText(cdnStats, labels.cdnStatsLabel);
   const cdnEntries = $('cdn-entries-list');
   if (cdnEntries)
     renderRowsInto(cdnEntries, labels.cdnEntries, (e) => `${e.path} · ttl ${e.ttlRemaining}t`);
@@ -167,54 +172,49 @@ function browserName(address) {
 
 export function renderInspector(selectedComponent, currentSnapshot, browserAddress = '10.2') {
   const source = COMPONENT_SOURCE[selectedComponent];
-  els.inspectorTitle.textContent = componentTitle(
-    currentSnapshot,
-    selectedComponent,
-    browserAddress,
-  );
+  setText(els.inspectorTitle, componentTitle(currentSnapshot, selectedComponent, browserAddress));
   // CHECKS: finding 5-01 — the notice line under the component title names
   // EXCERPT_NOTE plus the entry's real file path on every mirror (the
   // workerqueue mirror omits the crashed/redelivery machinery; this label
   // is the honesty fix for THIS batch, and the drift vector retires only in
   // the follow-up fetch-render slice — option (c)).
-  els.excerptNote.textContent = `${EXCERPT_NOTE} ${source.file}`;
-  els.inspectorCode.textContent = source.code;
+  setText(els.excerptNote, `${EXCERPT_NOTE} ${source.file}`);
+  setText(els.inspectorCode, source.code);
   if (currentSnapshot) {
-    els.inspectorState.textContent = formatComponentState(
-      currentSnapshot,
-      selectedComponent,
-      browserAddress,
+    setText(
+      els.inspectorState,
+      formatComponentState(currentSnapshot, selectedComponent, browserAddress),
     );
   }
 }
 
 export function render(snapshot, selectedComponent, { layout, activeAddress = '10.2' } = {}) {
   const labels = describeSnapshot(snapshot);
-  $('tick').textContent = labels.tick;
-  $('queue-depth').textContent = labels.queueDepth;
+  setText($('tick'), labels.tick);
+  setText($('queue-depth'), labels.queueDepth);
   els.queueBar.style.width = labels.queueFill1;
-  $('latency').textContent = labels.latency;
-  $('served').textContent = labels.served;
+  setText($('latency'), labels.latency);
+  setText($('served'), labels.served);
   // The SERVED card's subordinate per-tick rate; the cumulative total above
   // stays untouched.
-  els.servedRate.textContent = labels.servedRate;
-  $('users-count').textContent = labels.users;
-  $('server-address').textContent = labels.server1Address;
-  els.serverIpChip.textContent = labels.server1Address;
-  els.exchange.textContent = labels.exchangeSummary;
-  els.hopStatus.textContent = labels.hopStatus;
-  els.crowdCount.textContent = `${labels.users} browsers`;
-  els.lastFrame.textContent = labels.networkLastFrame;
+  setText(els.servedRate, labels.servedRate);
+  setText($('users-count'), labels.users);
+  setText($('server-address'), labels.server1Address);
+  setText(els.serverIpChip, labels.server1Address);
+  setText(els.exchange, labels.exchangeSummary);
+  setText(els.hopStatus, labels.hopStatus);
+  setText(els.crowdCount, `${labels.users} browsers`);
+  setText(els.lastFrame, labels.networkLastFrame);
   const display = activeBrowserDisplay(snapshot, activeAddress);
-  els.browserRoleName.textContent = browserName(activeAddress);
-  els.browserIpChip.textContent = activeAddress;
-  els.renderedBody.textContent = display
-    ? display.body
-    : 'Send a request or step a hop to render a response.';
-  els.statusBadge.textContent = display
-    ? `${display.status} (${display.request})`
-    : 'No response yet';
-  els.statusBadge.className = `status-badge${badgeClass(display)}`;
+  setText(els.browserRoleName, browserName(activeAddress));
+  setText(els.browserIpChip, activeAddress);
+  setText(
+    els.renderedBody,
+    display ? display.body : 'Send a request or step a hop to render a response.',
+  );
+  setText(els.statusBadge, display ? `${display.status} (${display.request})` : 'No response yet');
+  const nextBadgeClass = `status-badge${badgeClass(display)}`;
+  if (els.statusBadge.className !== nextBadgeClass) els.statusBadge.className = nextBadgeClass;
   renderQueueInto(els.queueList, snapshot.primaryQueue ?? []);
   renderQueueInto(els.queueList2, snapshot.servers?.[1]?.queue ?? []);
   // The filesystem rows rebuild from the snapshot each pass and must land
@@ -223,17 +223,17 @@ export function render(snapshot, selectedComponent, { layout, activeAddress = '1
   renderFilesystems(snapshot);
   renderRoutes(labels.matchedRouteId, snapshot);
   if (snapshot.stage >= 2) {
-    els.server2Address.textContent = labels.server2Address;
+    setText(els.server2Address, labels.server2Address);
     els.queueBar2.style.width = labels.queueFill2;
-    els.lbNext.textContent = labels.lbNextBackend;
-    els.lbBackend1.textContent = labels.lbBackend1Label;
-    els.lbBackend2.textContent = labels.lbBackend2Label;
+    setText(els.lbNext, labels.lbNextBackend);
+    setText(els.lbBackend1, labels.lbBackend1Label);
+    setText(els.lbBackend2, labels.lbBackend2Label);
     const lastTarget = snapshot.loadBalancer?.lastTarget;
     els.lbBackend1.classList.toggle('matched-route', lastTarget === '10.11');
     els.lbBackend2.classList.toggle('matched-route', lastTarget === '10.12');
   }
   if (snapshot.stage >= 3 && snapshot.cache) {
-    els.cacheStats.textContent = labels.cacheStatsLabel;
+    setText(els.cacheStats, labels.cacheStatsLabel);
     renderRowsInto(
       els.cacheEntries,
       labels.cacheEntries,
@@ -241,12 +241,12 @@ export function render(snapshot, selectedComponent, { layout, activeAddress = '1
     );
   }
   if (snapshot.stage >= 4 && snapshot.database) {
-    els.dbStats.textContent = labels.dbStatsLabel;
+    setText(els.dbStats, labels.dbStatsLabel);
     renderDbRows(labels.dbRows);
   }
   if (snapshot.stage >= 5 && snapshot.workerQueue) {
-    els.queueStats.textContent = labels.queueStatsLabel;
-    els.workerStats.textContent = labels.workerStatsLabel;
+    setText(els.queueStats, labels.queueStatsLabel);
+    setText(els.workerStats, labels.workerStatsLabel);
     renderJobsInto(els.queueJobs, labels.queueJobs);
   }
   if (snapshot.stage >= 6 && snapshot.dns) {
@@ -264,6 +264,6 @@ export function render(snapshot, selectedComponent, { layout, activeAddress = '1
   renderRingBrowsers(layout?.browserSlots ?? [], activeAddress);
   // The headline is snapshot-derived (componentTitle), so it follows every
   // stage switch and compact-browser expansion too, not just tab clicks.
-  els.inspectorTitle.textContent = componentTitle(snapshot, selectedComponent, activeAddress);
-  els.inspectorState.textContent = formatComponentState(snapshot, selectedComponent, activeAddress);
+  setText(els.inspectorTitle, componentTitle(snapshot, selectedComponent, activeAddress));
+  setText(els.inspectorState, formatComponentState(snapshot, selectedComponent, activeAddress));
 }

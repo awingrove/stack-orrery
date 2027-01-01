@@ -75,3 +75,27 @@ test('should fall back to stage 1 on unknown ?stage=9 without errors', async ({ 
   await expect(page.getByTestId('server-address')).toHaveText('10.1');
   expect(errors).toEqual([]);
 });
+
+// CHECKS: unchanged leaf text nodes stay untouched across ticks so active
+// text selection inside #browser-rendered-body survives a crowd step.
+test('should preserve unchanged text selection inside browser response across ticks', async ({
+  page,
+}) => {
+  await page.goto('/panel.html');
+
+  const selected = await page.evaluate(() => {
+    const el = document.getElementById('browser-rendered-body');
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    return sel.toString();
+  });
+  expect(selected.length).toBeGreaterThan(0);
+
+  await page.getByTestId('step-button').click();
+  await expect(page.getByTestId('tick')).toHaveText('1');
+  const afterTick = await page.evaluate(() => window.getSelection().toString());
+  expect(afterTick).toBe(selected);
+});
