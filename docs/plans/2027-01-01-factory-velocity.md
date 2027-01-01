@@ -96,7 +96,7 @@ preflight evidence; the rule binds from the next brief.
 - [x] Step 1 (Lead session): human design sign-off 2027-01-01 (recommended
       decisions accepted; preflight bootstrapped by the Step 2 probe),
       brief committed, gate green.
-- [ ] Step 2 (Executor sub-agent): cold implementation in both repos;
+- [x] Step 2 (Executor sub-agent): cold implementation in both repos;
       `npm run verify` green on the app side, kit link/YAML check green,
       probes recorded, tick and commit.
 - [ ] Step 3 (Lead session): `npm run close-slice` telemetry

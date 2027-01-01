@@ -95,9 +95,12 @@ is a model the human marks as reserved.
      happy-path script is a Step-1 defect: the executor cannot read intent
      the brief does not encode.
    - **3-step brief lifecycle:**
-     - **Step 1 (Lead session):** after human design sign-off, commit
-       `DESIGN.md` + `docs/plans/<feature>.md` (with Step 1 ticked `- [x]`,
-       Steps 2–3 unticked `- [ ]`).
+     - **Step 1 (Lead session):** after human design sign-off, run
+       `npm run preflight -- <brief>` (lead-side, read-only, PASS/FAIL per
+       named cause) and record its PASS in the brief's Step 1 line before
+       dispatch; a FAIL blocks dispatch, not the gate — amend the brief and
+       re-sign. Then commit `DESIGN.md` + `docs/plans/<feature>.md` (with
+       Step 1 ticked `- [x]`, Steps 2–3 unticked `- [ ]`).
      - **Step 2 (`executor` sub-agent):** dispatch `subagent` with
        `agent: "executor"` on the model pinned in `.opencode/agents/executor.md`
        (executing on any other model is a process deviation to record) to
@@ -105,12 +108,15 @@ is a model the human marks as reserved.
        cold from the brief, tick `- [x] Step 2`, and commit with
        `npm run verify` green.
      - **Step 3 (Lead session):** run
-       `npm run metrics:extract -- <subagentSessionID>`, append the entry
+       `npm run close-slice -- <sessionID> <entry-id> <brief> --meta <json>`:
+       it calls `npm run metrics:extract -- <sessionID>`, appends one entry
        (including true in-session `guardrail_failures`) to
-       `docs/factory/slice-metrics.yaml`, tick `- [x] Step 3` in the brief,
-       and commit with `npm run verify` green. The ledger entry and the
-       brief's tick land in the same change — `guard-metrics` goes red on a
-       recorded entry whose brief still shows unticked steps (DL-7). The
+       `docs/factory/slice-metrics.yaml`, ticks `- [x] Step 3` in the brief,
+       runs `npm run verify:docs`, commits ledger + brief, and writes a
+       PR-body stub validated by `scripts/check-pr-notes.mjs`. The ledger
+       entry and the brief's tick land in the same change — `guard-metrics`
+       goes red on a recorded entry whose brief still shows unticked steps
+       (DL-7). The
        lead review also checks
        brief-contract tests exist (brief §Tests, including the negative-case
        pins) and that storymap/slices test refs pin the story's own behavior —
@@ -162,7 +168,10 @@ is a model the human marks as reserved.
 ## Gates
 
 - `npm run verify` = format:check → lint → unit → guard → e2e. It is the
-  **named** gate; never reimplement it ad hoc at the call site.
+  **named** gate for code commits; never reimplement it ad hoc at the call
+  site. CI `build` still runs the full chain.
+- `npm run verify:docs` = format:check → lint → unit → guard (no e2e, the
+  pre-commit chain). It is the **additional named gate** for docs-only steps.
 - **Red gate = stop**, fix the named cause. Second rejection of the same
   gate = stop and report to the human. Never weaken a guardrail, test, or
   manifest entry to pass (kit FACTORY gate-rejection rule).
