@@ -1754,3 +1754,31 @@ entries:
       rejections reader hardcodes the check name `build` (the named gate of
       this repo); a settings-file key would generalise it — deferred, the
       file is under its line budget now.
+  - id: FACTORY-VELOCITY-PREFLIGHT-CLOSEOUT
+    slice: SHELL
+    name: >-
+      Factory velocity — brief preflight + mechanical close-out (first bite)
+    brief: docs/plans/2027-01-01-factory-velocity.md
+    agent: worker
+    lead_model: opencode-go/hy4
+    agent_model: opencode-go/hy4
+    session_id: ses_d2cc1b19bffejFoEWWVOm8qeh4
+    tokens_input: 112261
+    tokens_output: 18852
+    tokens_reasoning: 29600
+    tokens_cache_read: 5291008
+    cost_usd: 0
+    human_interventions: 0
+    agent_review_rounds: 1
+    guardrail_failures: 0
+    fix_commits: 1
+    defects_escaped: 0
+    cycle_wall_minutes: 12.4
+    cycle_agent_minutes: 11.4
+    cycle_gap_minutes: 1
+    notes: >-
+      Bootstrapped preflight (Step 1 path-name correction; Step 2 probe as
+      evidence). Preflight, close-slice, verify:docs; probes red-then-green; full
+      verify green; 0 stops. Lead fix: stop-detector false positive on probe
+      vocabulary. Deviation: executor hy4 high, not pinned glm-5.3-flash; rules in
+      prompt.

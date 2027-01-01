@@ -99,6 +99,6 @@ preflight evidence; the rule binds from the next brief.
 - [x] Step 2 (Executor sub-agent): cold implementation in both repos;
       `npm run verify` green on the app side, kit link/YAML check green,
       probes recorded, tick and commit.
-- [ ] Step 3 (Lead session): `npm run close-slice` telemetry
+- [x] Step 3 (Lead session): `npm run close-slice` telemetry
       `FACTORY-VELOCITY-PREFLIGHT-CLOSEOUT`, tick, commit, two PRs with
       reciprocal citations.
