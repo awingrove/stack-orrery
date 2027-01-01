@@ -17,6 +17,8 @@ protected:
   - scripts/cockpit.mjs
   - scripts/cockpit-lib.mjs
   - scripts/check-pr-notes.mjs
+  - scripts/preflight-brief.mjs
+  - scripts/close-slice.mjs
   - scripts/guard-all.mjs
   - scripts/guard-*.mjs
 

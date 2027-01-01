@@ -155,6 +155,7 @@ function parseAntigravitySession(filePath) {
     costUsd: 0,
     failures,
     details,
+    cycle: null,
   };
 }
 
@@ -208,6 +209,7 @@ function parseAntigravitySubagent(subagentInfo) {
     costUsd: 0,
     failures,
     details: [],
+    cycle: null,
   };
 }
 
@@ -259,6 +261,28 @@ function countOpenCodeRedGateCycles(messages = []) {
   return { failures, details };
 }
 
+// Advisory cycle-time diagnostics (kit METRICS.md "Cycle-time diagnostics"):
+// derived from message timestamps, optional, not ledger-required — never a
+// success metric, ratchet, gate or verdict.
+function cycleDiagnostics(messages = []) {
+  const times = messages
+    .map((m) => m?.time?.created)
+    .filter((t) => typeof t === 'number' && Number.isFinite(t))
+    .sort((a, b) => a - b);
+  if (times.length < 2) return null;
+  const wallMs = times.at(-1) - times[0];
+  let gapMs = 0;
+  for (let i = 1; i < times.length; i++) {
+    const delta = times[i] - times[i - 1];
+    if (delta > 60_000) gapMs += delta;
+  }
+  return {
+    wallMinutes: wallMs / 60_000,
+    agentMinutes: (wallMs - gapMs) / 60_000,
+    gapMinutes: gapMs / 60_000,
+  };
+}
+
 function parseOpenCodeSession(data) {
   const info = data.info ?? {};
   let model = 'unknown';
@@ -275,6 +299,7 @@ function parseOpenCodeSession(data) {
     costUsd: info.cost ?? 0,
     failures,
     details,
+    cycle: cycleDiagnostics(data.messages),
   };
 }
 
@@ -295,6 +320,7 @@ let tokensReasoning = 0;
 let tokensCacheRead = 0;
 let costUsd = 0;
 let guardrailFailures = 0;
+const cycles = [];
 const failureLog = [];
 
 for (const id of sessionIds) {
@@ -308,6 +334,7 @@ for (const id of sessionIds) {
   tokensCacheRead += session.tokensCacheRead;
   costUsd += session.costUsd;
   guardrailFailures += session.failures;
+  if (session.cycle) cycles.push(session.cycle);
   for (const d of session.details) failureLog.push({ session: id, ...d });
 }
 
@@ -319,6 +346,12 @@ console.log(`    tokens_reasoning: ${tokensReasoning}`);
 console.log(`    tokens_cache_read: ${tokensCacheRead}`);
 console.log(`    cost_usd: ${Number(costUsd.toFixed(4))}`);
 console.log(`    guardrail_failures: ${guardrailFailures}`);
+if (cycles.length > 0) {
+  const sum = (key) => cycles.reduce((acc, c) => acc + c[key], 0).toFixed(1);
+  console.log(`    cycle_wall_minutes: ${sum('wallMinutes')}`);
+  console.log(`    cycle_agent_minutes: ${sum('agentMinutes')}`);
+  console.log(`    cycle_gap_minutes: ${sum('gapMinutes')}`);
+}
 if (failureLog.length > 0) {
   console.log('    # Detected red gate runs:');
   for (const f of failureLog) {
