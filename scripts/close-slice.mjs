@@ -241,10 +241,14 @@ function detectStop(id) {
       break;
     }
   }
-  if (/\bSTOP\b|unsatisfiable|DL-6|adjudicat/i.test(lastText)) {
+  // A genuine stop is DECLARED at the head of the final report (R3d's
+  // "**DL-6 stop — no implementation, no commit.**"). Probe/adjudication
+  // sections further down carry the same words without being a stop.
+  const head = lastText.slice(0, 800);
+  if (/\bSTOP\b|unsatisfiable|DL-6|adjudicat/i.test(head)) {
     if (!allowStop || typeof meta.human_gate !== 'string' || !meta.human_gate.trim()) {
       fail(
-        'executor STOP/adjudication in LAST assistant text — routes to human gate (re-run with --allow-stop and meta.human_gate).',
+        'executor STOP/adjudication declared at the head of the LAST assistant text — routes to human gate (re-run with --allow-stop and meta.human_gate).',
       );
     }
     console.error(`close-slice: --allow-stop honoured; human_gate: ${meta.human_gate}`);
